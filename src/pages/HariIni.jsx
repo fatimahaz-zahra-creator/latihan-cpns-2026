@@ -13,7 +13,7 @@ import {
 } from '../lib/streak.js'
 import { catatSalah, muatJelajah, tandaiMuncul } from '../lib/storage.js'
 import { programKebugaran } from '../data/kebugaran.js'
-import { bankSoal } from '../data/index.js'
+import { BANK as bankSoal } from '../data/index.js'
 
 const LABEL = {
   twk: 'TWK',
