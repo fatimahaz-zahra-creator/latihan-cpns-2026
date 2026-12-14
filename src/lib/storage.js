@@ -113,6 +113,27 @@ export function simpanJelajah(entri) {
   tulisJSON(KUNCI.jelajah, daftar)
 }
 
+// ---------- riwayat simulasi ----------
+
+const KUNCI_SIMULASI = 'cpns2026:riwayatSimulasi'
+
+export function muatRiwayatSimulasi() {
+  const data = bacaJSON(KUNCI_SIMULASI, [])
+  return Array.isArray(data) ? data : []
+}
+
+export function tambahRiwayatSimulasi(entri) {
+  if (!entri) return
+  const daftar = muatRiwayatSimulasi()
+  daftar.push({ ...entri, waktu: new Date().toISOString() })
+  // simpan maksimal 50 sesi terakhir supaya localStorage tidak penuh
+  tulisJSON(KUNCI_SIMULASI, daftar.slice(-50))
+}
+
+export function hapusRiwayatSimulasi() {
+  tulisJSON(KUNCI_SIMULASI, [])
+}
+
 // ---------- cadangan ----------
 
 export function eksporCadangan() {
