@@ -1,17 +1,33 @@
-const AWALAN = 'cpns2026:'
+// src/lib/storage.js
+// Penyimpanan lokal: semua data di browser ini saja (localStorage).
+// Aman dipanggil di lingkungan tanpa localStorage (SSR/prerender Vercel).
 
-export function baca(kunci, cadangan = null) {
+const PREFIX = 'cpns2026:'
+
+function adaStorage() {
   try {
-    const mentah = localStorage.getItem(AWALAN + kunci)
-    return mentah ? JSON.parse(mentah) : cadangan
+    return typeof window !== 'undefined' && !!window.localStorage
   } catch {
-    return cadangan
+    return false
+  }
+}
+
+// ---------- dasar ----------
+
+export function baca(kunci, fallback = null) {
+  if (!adaStorage()) return fallback
+  try {
+    const raw = localStorage.getItem(PREFIX + kunci)
+    return raw === null ? fallback : JSON.parse(raw)
+  } catch {
+    return fallback
   }
 }
 
 export function tulis(kunci, nilai) {
+  if (!adaStorage()) return false
   try {
-    localStorage.setItem(AWALAN + kunci, JSON.stringify(nilai))
+    localStorage.setItem(PREFIX + kunci, JSON.stringify(nilai))
     return true
   } catch {
     return false
@@ -19,93 +35,137 @@ export function tulis(kunci, nilai) {
 }
 
 export function hapus(kunci) {
+  if (!adaStorage()) return false
   try {
-    localStorage.removeItem(AWALAN + kunci)
+    localStorage.removeItem(PREFIX + kunci)
+    return true
   } catch {
-    /* abaikan */
+    return false
   }
 }
 
-export const ambil = (k) => baca(k)
-export const simpan = (k, v) => tulis(k, v)
+// alias singkat yang dipakai beberapa halaman
+export const ambil = baca
+export const simpan = tulis
 
-// ---------- riwayat latihan ----------
+// ---------- riwayat latihan harian ----------
+
 export function bacaRiwayat() {
   return baca('riwayat', [])
 }
 
 export function tambahRiwayat(entri) {
-  const lama = bacaRiwayat()
-  lama.push({ ...entri, tanggal: entri.tanggal || new Date().toISOString().slice(0, 10) })
-  return tulis('riwayat', lama.slice(-500))
+  const daftar = bacaRiwayat()
+  daftar.push({ ...entri, waktu: entri.waktu || new Date().toISOString() })
+  return tulis('riwayat', daftar.slice(-500))
 }
 
 // ---------- riwayat simulasi ----------
+
 export function bacaRiwayatSimulasi() {
   return baca('riwayatSimulasi', [])
 }
 
 export function tambahRiwayatSimulasi(entri) {
-  const lama = bacaRiwayatSimulasi()
-  lama.push(entri)
-  return tulis('riwayatSimulasi', lama.slice(-100))
+  const daftar = bacaRiwayatSimulasi()
+  daftar.push({ ...entri, waktu: entri.waktu || new Date().toISOString() })
+  return tulis('riwayatSimulasi', daftar.slice(-200))
 }
 
 // ---------- bank soal salah ----------
+
 export function bacaSoalSalah() {
   return baca('soalSalah', [])
 }
 
-export function catatSalah(soal, dipilih) {
-  const lama = bacaSoalSalah()
-  const ada = lama.findIndex((s) => s.id === soal.id)
-  const entri = {
-    id: soal.id,
-    subtes: soal.subtes,
-    soal: soal.soal,
-    pilihan: soal.pilihan,
-    jawaban: soal.jawaban,
-    pembahasan: soal.pembahasan,
-    dipilih,
-    terakhirSalah: new Date().toISOString().slice(0, 10),
+export function catatSoalSalah(soal, jawabanUser) {
+  const daftar = bacaSoalSalah()
+  const id = soal?.id ?? `${soal?.subtes || 'x'}-${Date.now()}`
+  const sudah = daftar.find((x) => x.id === id)
+  if (sudah) {
+    sudah.kali = (sudah.kali || 1) + 1
+    sudah.jawabanUser = jawabanUser
+    sudah.waktu = new Date().toISOString()
+  } else {
+    daftar.push({
+      id,
+      subtes: soal?.subtes || null,
+      soal,
+      jawabanUser,
+      kali: 1,
+      waktu: new Date().toISOString(),
+    })
   }
-  if (ada >= 0) lama[ada] = entri
-  else lama.push(entri)
-  return tulis('soalSalah', lama.slice(-200))
+  return tulis('soalSalah', daftar.slice(-300))
 }
 
+// alias supaya import lama tetap jalan
+export const catatSalah = catatSoalSalah
+
 export function hapusSoalSalah(id) {
-  return tulis('soalSalah', bacaSoalSalah().filter((s) => s.id !== id))
+  const daftar = bacaSoalSalah().filter((x) => x.id !== id)
+  return tulis('soalSalah', daftar)
 }
 
 // ---------- soal yang pernah muncul ----------
+
 export function bacaPernahMuncul() {
   return baca('pernahMuncul', [])
 }
 
-export function tandaiMuncul(daftarId) {
-  const lama = new Set(bacaPernahMuncul())
-  daftarId.forEach((id) => lama.add(id))
-  return tulis('pernahMuncul', [...lama])
+export function tandaiMuncul(id) {
+  if (!id) return false
+  const daftar = bacaPernahMuncul()
+  if (daftar.includes(id)) return true
+  daftar.push(id)
+  return tulis('pernahMuncul', daftar.slice(-3000))
+}
+
+// ---------- mode jelajah ----------
+
+export function muatJelajah() {
+  return baca('jelajah', [])
+}
+
+export function simpanJelajah(daftar) {
+  return tulis('jelajah', Array.isArray(daftar) ? daftar.slice(-200) : [])
 }
 
 // ---------- cadangan ekspor / impor ----------
+
 export function eksporCadangan() {
   const data = {}
+  if (!adaStorage()) return JSON.stringify({ versi: 1, data }, null, 2)
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i)
-    if (k?.startsWith(AWALAN)) data[k.slice(AWALAN.length)] = localStorage.getItem(k)
+    if (k && k.startsWith(PREFIX)) {
+      try {
+        data[k.slice(PREFIX.length)] = JSON.parse(localStorage.getItem(k))
+      } catch {
+        // lewati entri rusak
+      }
+    }
   }
   return JSON.stringify({ versi: 1, dibuat: new Date().toISOString(), data }, null, 2)
 }
 
 export function imporCadangan(teks) {
+  let isi
   try {
-    const { data } = JSON.parse(teks)
-    if (!data || typeof data !== 'object') return { ok: false, pesan: 'Format cadangan tidak dikenali.' }
-    Object.entries(data).forEach(([k, v]) => localStorage.setItem(AWALAN + k, v))
-    return { ok: true, pesan: `${Object.keys(data).length} kunci dipulihkan.` }
+    isi = typeof teks === 'string' ? JSON.parse(teks) : teks
   } catch {
-    return { ok: false, pesan: 'Berkas bukan JSON yang valid.' }
+    return { ok: false, pesan: 'File cadangan tidak bisa dibaca.' }
   }
+  const data = isi?.data
+  if (!data || typeof data !== 'object') {
+    return { ok: false, pesan: 'Struktur cadangan tidak dikenali.' }
+  }
+  if (!adaStorage()) {
+    return { ok: false, pesan: 'Penyimpanan browser tidak tersedia.' }
+  }
+  let jumlah = 0
+  for (const [kunci, nilai] of Object.entries(data)) {
+    if (tulis(kunci, nilai)) jumlah++
+  }
+  return { ok: true, pesan: `${jumlah} bagian data dipulihkan.`, jumlah }
 }
