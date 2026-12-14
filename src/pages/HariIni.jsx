@@ -1,5 +1,5 @@
 import { useMemo, useState, useEffect } from 'react'
-import { SUBTES, setSoalHarian, tanggalHariIni, benihHarian } from '../lib/seed.js'
+import { SUBTES, setSoalHarian, tanggalHariIni } from '../lib/seed.js'
 import {
   muatStreak,
   simpanStreak,
@@ -8,9 +8,8 @@ import {
   ringkasan,
   bisaFreeze,
   pakaiFreeze,
-  hariLengkap,
 } from '../lib/streak.js'
-import { catatSalah, muatJelajah, tandaiMuncul } from '../lib/storage.js'
+import { catatSalah, tandaiMuncul } from '../lib/storage.js'
 import { programKebugaran } from '../data/kebugaran.js'
 import { BANK as bankSoal } from '../data/index.js'
 
@@ -22,68 +21,77 @@ const LABEL = {
   psikotes: 'Psikotes',
 }
 
-export default function Harini() {
+// Ambil teks opsi & kunci dari soal bank (opsi/kunci) maupun generator (pilihan/jawaban)
+function opsiSoal(soal) {
+  return soal.opsi || soal.pilihan || []
+}
+
+function kunciSoal(soal) {
+  return soal.kunci ?? soal.jawaban
+}
+
+function idSoal(soal, subtes, i) {
+  return soal.id ?? soal.idSoal ?? `${subtes}-${i}`
+}
+
+export default function HariIni() {
   const hariIni = tanggalHariIni()
   const [streak, setStreak] = useState(() => muatStreak() || stateAwal(hariIni))
   const [aktif, setAktif] = useState('twk')
-  const [jawaban, setJawaban] = useState({}) // { soalId: pilihan }
+  const [jawaban, setJawaban] = useState({}) // { soalId: opsi }
   const [pesan, setPesan] = useState(null)
 
-  // Set soal harian: 3 per subtes, campuran statis + variasi.
-  // useMemo supaya tidak dibuat ulang tiap render.
-  // ganti seluruh useMemo setHarian dengan ini
-  const setHarian = useMemo(
-    () => setSoalHarian(bankSoal, hariIni),
-    [hariIni]
-  )
+  const setHarian = useMemo(() => setSoalHarian(bankSoal, hariIni), [hariIni])
 
-  // Tandai soal yang muncul (untuk filter "belum pernah muncul" di Jelajah)
+  // Tandai tiap soal satu per satu (storage menerima satu id string)
   useEffect(() => {
-    const semua = SUBTES.flatMap((s) => setHarian[s] || [])
-    tandaiMuncul(semua, hariIni)
-  }, [setHarian, hariIni])
+    SUBTES.forEach((s) => {
+      ;(setHarian[s] || []).forEach((soal, i) => {
+        tandaiMuncul(idSoal(soal, s, i))
+      })
+    })
+  }, [setHarian])
 
   const ringkas = ringkasan(streak, hariIni)
-  const catatan = streak.hari[hariIni] || {}
+  const catatan = streak.hari?.[hariIni] || {}
 
   function simpan(state) {
     setStreak(state)
     simpanStreak(state)
   }
 
-  function pilihJawaban(soal, pilihan) {
-    if (jawaban[soal.id]) return // sudah dijawab, tidak bisa diubah
-    setJawaban((j) => ({ ...j, [soal.id]: pilihan }))
-    if (pilihan !== soal.jawaban) {
-      catatSalah(soal, pilihan, hariIni)
+  function pilihJawaban(soal, subtes, i, pilihan) {
+    const id = idSoal(soal, subtes, i)
+    if (jawaban[id]) return // sudah dijawab, tidak bisa diubah
+    setJawaban((j) => ({ ...j, [id]: pilihan }))
+    if (pilihan !== kunciSoal(soal)) {
+      catatSalah(soal, pilihan)
     }
   }
 
   function selesaikanSubtes(subtes) {
     const soalSubtes = setHarian[subtes] || []
-    const semuaDijawab = soalSubtes.every((s) => jawaban[s.id])
+    const semuaDijawab = soalSubtes.every((s, i) => jawaban[idSoal(s, subtes, i)])
     if (!semuaDijawab) {
       setPesan(`Jawab ketiga soal ${LABEL[subtes]} dulu ya.`)
       return
     }
-    simpan(centang(streak, hariIni, subtes))
+    simpan(centang(streak, subtes, hariIni))
     setPesan(`${LABEL[subtes]} selesai.`)
-    const urutan = SUBTES
-    const berikut = urutan[urutan.indexOf(subtes) + 1]
+    const berikut = SUBTES[SUBTES.indexOf(subtes) + 1]
     if (berikut) setAktif(berikut)
   }
 
   function centangKebugaran() {
-    simpan(centang(streak, hariIni, 'kebugaran', !catatan.kebugaran))
+    simpan(centang(streak, 'kebugaran', hariIni))
   }
 
   function gunakanFreeze() {
-    const hasil = pakaiFreeze(streak, hariIni)
-    if (!hasil.ok) {
-      setPesan(hasil.alasan)
+    if (!bisaFreeze(streak, hariIni)) {
+      setPesan('Freeze minggu ini sudah habis.')
       return
     }
-    simpan(hasil.state)
+    simpan(pakaiFreeze(streak, hariIni))
     setPesan('Freeze dipakai untuk hari ini.')
   }
 
@@ -214,16 +222,18 @@ export default function Harini() {
 
         <div className="mt-4 space-y-4">
           {(setHarian[aktif] || []).map((soal, i) => {
-            const dipilih = jawaban[soal.id]
+            const id = idSoal(soal, aktif, i)
+            const dipilih = jawaban[id]
             const sudah = !!dipilih
+            const kunci = kunciSoal(soal)
             return (
-              <div key={soal.id} className="rounded-xl border border-slate-200 p-4">
+              <div key={id} className="rounded-xl border border-slate-200 p-4">
                 <p className="text-sm font-medium text-slate-900">
                   {i + 1}. {soal.soal}
                 </p>
                 <div className="mt-3 space-y-2">
-                  {soal.pilihan.map((p) => {
-                    const benar = p === soal.jawaban
+                  {opsiSoal(soal).map((p) => {
+                    const benar = p === kunci
                     const iniDipilih = dipilih === p
                     let gaya = 'border-slate-200 hover:bg-slate-50'
                     if (sudah && benar) gaya = 'border-emerald-400 bg-emerald-50'
@@ -233,7 +243,7 @@ export default function Harini() {
                       <button
                         key={String(p)}
                         disabled={sudah}
-                        onClick={() => pilihJawaban(soal, p)}
+                        onClick={() => pilihJawaban(soal, aktif, i, p)}
                         className={`w-full rounded-lg border px-3 py-2 text-left text-sm ${gaya}`}
                       >
                         {p}
