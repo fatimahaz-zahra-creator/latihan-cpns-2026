@@ -25,6 +25,11 @@ export function buatRng(seed) {
   }
 }
 
+// Alias yang dipakai generator.js: benih teks -> fungsi acak deterministik
+export function acakDariBenih(teks) {
+  return buatRng(hash32(String(teks)))
+}
+
 // ---------- Tanggal lokal YYYY-MM-DD (bukan UTC) ----------
 export function tanggalLokal(d = new Date()) {
   const y = d.getFullYear()
