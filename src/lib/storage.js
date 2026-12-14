@@ -155,3 +155,17 @@ export function imporCadangan(data) {
   if (data.streak) tulisJSON(KUNCI.streak, data.streak)
   return true
 }
+
+// ---------- alias nama yang dipakai halaman Progres ----------
+
+export function bacaRiwayat() {
+  return muatJelajah()
+}
+
+export function bacaRiwayatSimulasi() {
+  return muatRiwayatSimulasi()
+}
+
+export function bacaSoalSalah() {
+  return muatSalah()
+}
