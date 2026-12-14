@@ -10,7 +10,7 @@ const LABEL = {
   psikotes: 'Psikotes',
 }
 
-const AMBANG = { twk: 65, tiu: 80, tkp: 166 }
+const AMBANG = { twk: 65, tiu: 85, tkp: 166 }
 
 // ---------- grafik garis sederhana tanpa dependensi ----------
 function Kurva({ data, warna = '#0f172a', tinggi = 120 }) {
