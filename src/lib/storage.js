@@ -56,7 +56,7 @@ export function bacaSoalSalah() {
   return baca('soalSalah', [])
 }
 
-export function catatSoalSalah(soal, dipilih) {
+export function catatSalah(soal, dipilih) {
   const lama = bacaSoalSalah()
   const ada = lama.findIndex((s) => s.id === soal.id)
   const entri = {
