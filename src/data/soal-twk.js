@@ -83,4 +83,266 @@ export const soalTWK = [
     aspek: 'Integritas',
     soal: 'Nilai "akuntabilitas" dalam penyelenggaraan pemerintahan paling dekat bermakna...',
     opsi: [
-      'Kesediaan menerima delegasi
+      'Kesediaan menerima delegasi',
+      'Kesediaan mempertanggungjawabkan hasil kerja',
+      'Kemampuan bekerja cepat',
+      'Kedekatan dengan pimpinan',
+      'Kepatuhan tanpa bertanya',
+    ],
+    jawaban: 1,
+    pembahasan:
+      'Akuntabilitas adalah kewajiban mempertanggungjawabkan pelaksanaan tugas dan hasilnya kepada pihak yang berwenang maupun publik. Bukan soal kecepatan atau kedekatan personal.',
+  },
+  {
+    id: 'twk-08',
+    subtes: 'twk',
+    aspek: 'Integritas',
+    soal: 'Gratifikasi yang diterima pegawai negeri wajib dilaporkan kepada KPK dalam waktu paling lambat...',
+    opsi: ['7 hari kerja', '14 hari kerja', '30 hari kerja', '60 hari kerja', '90 hari kerja'],
+    jawaban: 2,
+    pembahasan:
+      'Menurut UU No. 20 Tahun 2001, gratifikasi wajib dilaporkan paling lambat 30 hari kerja sejak diterima. Keterlambatan dapat membuat penerima dianggap menyetujui pemberian tersebut.',
+  },
+  {
+    id: 'twk-09',
+    subtes: 'twk',
+    aspek: 'Integritas',
+    soal: 'Benturan kepentingan (conflict of interest) terjadi ketika...',
+    opsi: [
+      'Dua unit kerja memiliki anggaran berbeda',
+      'Kepentingan pribadi memengaruhi keputusan jabatan',
+      'Atasan dan bawahan berbeda pendapat',
+      'Ada dua calon dalam satu seleksi',
+      'Pegawai merangkap kegiatan sosial',
+    ],
+    jawaban: 1,
+    pembahasan:
+      'Benturan kepentingan muncul saat kepentingan pribadi atau pihak terdekat berpotensi memengaruhi objektivitas keputusan yang diambil dalam jabatan. Penanganannya adalah melapor dan menarik diri dari proses pengambilan keputusan.',
+  },
+  {
+    id: 'twk-10',
+    subtes: 'twk',
+    aspek: 'Integritas',
+    soal: 'Seorang pejabat diminta bawahannya mempermudah proses izin untuk keponakan pejabat tersebut. Sikap terbaik adalah...',
+    opsi: [
+      'Mempermudah karena masih keluarga',
+      'Memproses sesuai prosedur yang berlaku untuk semua',
+      'Menolak dan memarahi bawahan',
+      'Meneruskan ke pejabat lain agar tidak terlibat',
+      'Meminta imbalan jasa',
+    ],
+    jawaban: 1,
+    pembahasan:
+      'Prinsipnya adalah kesetaraan di depan prosedur. Memproses sesuai aturan tanpa pengecualian menjaga integritas sekaligus tidak menyalahi kewenangan.',
+  },
+  {
+    id: 'twk-11',
+    subtes: 'twk',
+    aspek: 'Bela Negara',
+    soal: 'Dasar konstitusional kewajiban bela negara tercantum dalam UUD 1945 pasal...',
+    opsi: ['Pasal 27 ayat (1)', 'Pasal 27 ayat (3)', 'Pasal 28', 'Pasal 30 ayat (1)', 'Pasal 31 ayat (1)'],
+    jawaban: 1,
+    pembahasan:
+      'Pasal 27 ayat (3) UUD 1945 menyatakan bahwa setiap warga negara berhak dan wajib ikut serta dalam upaya pembelaan negara. Pasal 30 mengatur pertahanan dan keamanan negara secara kelembagaan.',
+  },
+  {
+    id: 'twk-12',
+    subtes: 'twk',
+    aspek: 'Bela Negara',
+    soal: 'Wujud bela negara bagi seorang ASN di bidang kepabeanan paling tepat berupa...',
+    opsi: [
+      'Mengikuti wajib militer',
+      'Menjalankan tugas pengawasan kepabeanan secara profesional',
+      'Menghafal lagu kebangsaan',
+      'Menjadi anggota organisasi politik',
+      'Mengumpulkan donasi pertahanan',
+    ],
+    jawaban: 1,
+    pembahasan:
+      'Bela negara bersifat nonfisik bagi warga sipil, salah satunya melalui kerja profesional di bidang masing-masing. Bagi pegawai DJBC, menjaga penerimaan negara dan melindungi masyarakat dari barang ilegal adalah bentuk nyata bela negara.',
+  },
+  {
+    id: 'twk-13',
+    subtes: 'twk',
+    aspek: 'Bela Negara',
+    soal: 'Sistem pertahanan negara Indonesia bersifat "semesta" yang berarti...',
+    opsi: [
+      'Hanya melibatkan TNI',
+      'Melibatkan seluruh rakyat dan sumber daya nasional',
+      'Bersifat ofensif ke luar negeri',
+      'Dikelola oleh PBB',
+      'Berbasis teknologi saja',
+    ],
+    jawaban: 1,
+    pembahasan:
+      'Sishankamrata adalah sistem pertahanan dan keamanan rakyat semesta, yang melibatkan seluruh warga negara, wilayah, dan sumber daya nasional. TNI dan Polri menjadi kekuatan utama, rakyat sebagai kekuatan pendukung.',
+  },
+  {
+    id: 'twk-14',
+    subtes: 'twk',
+    aspek: 'Bela Negara',
+    soal: 'Ancaman terhadap ideologi negara yang paling halus dan bertahap adalah...',
+    opsi: [
+      'Invasi militer',
+      'Penyusupan nilai yang bertentangan dengan Pancasila',
+      'Bencana alam',
+      'Krisis ekonomi global',
+      'Perubahan iklim',
+    ],
+    jawaban: 1,
+    pembahasan:
+      'Ancaman nonmiliter bersifat tidak kasat mata dan bekerja melalui pergeseran nilai, gaya hidup, dan informasi. Karena bertahap, ancaman ini sering tidak disadari sampai nilai kebangsaan tergerus.',
+  },
+  {
+    id: 'twk-15',
+    subtes: 'twk',
+    aspek: 'Bela Negara',
+    soal: 'Pasal 30 ayat (1) UUD 1945 menegaskan bahwa tiap-tiap warga negara berhak dan wajib ikut serta dalam...',
+    opsi: [
+      'Usaha pertahanan dan keamanan negara',
+      'Pembentukan undang-undang',
+      'Pemilihan presiden',
+      'Pendidikan nasional',
+      'Pengelolaan keuangan negara',
+    ],
+    jawaban: 0,
+    pembahasan:
+      'Pasal 30 ayat (1) menyebut hak dan kewajiban warga negara dalam usaha pertahanan dan keamanan negara. Pelaksanaannya diatur lebih lanjut, termasuk melalui komponen cadangan dan komponen pendukung.',
+  },
+  {
+    id: 'twk-16',
+    subtes: 'twk',
+    aspek: 'Pilar Negara',
+    soal: 'Lembaga yang berwenang menguji undang-undang terhadap UUD 1945 adalah...',
+    opsi: [
+      'Mahkamah Agung',
+      'Mahkamah Konstitusi',
+      'Komisi Yudisial',
+      'DPR',
+      'Presiden',
+    ],
+    jawaban: 1,
+    pembahasan:
+      'Mahkamah Konstitusi menguji UU terhadap UUD 1945 (judicial review). Mahkamah Agung menguji peraturan di bawah undang-undang terhadap undang-undang.',
+  },
+  {
+    id: 'twk-17',
+    subtes: 'twk',
+    aspek: 'Pilar Negara',
+    soal: 'Amandemen UUD 1945 dilakukan sebanyak...',
+    opsi: ['dua kali', 'tiga kali', 'empat kali', 'lima kali', 'satu kali'],
+    jawaban: 2,
+    pembahasan:
+      'Amandemen UUD 1945 berlangsung empat kali: 1999, 2000, 2001, dan 2002. Hasilnya antara lain pembatasan masa jabatan presiden dan penguatan hak asasi manusia.',
+  },
+  {
+    id: 'twk-18',
+    subtes: 'twk',
+    aspek: 'Pilar Negara',
+    soal: 'Bentuk negara Indonesia menurut UUD 1945 Pasal 1 ayat (1) adalah...',
+    opsi: ['serikat', 'kesatuan', 'federasi', 'konfederasi', 'persemakmuran'],
+    jawaban: 1,
+    pembahasan:
+      'Pasal 1 ayat (1) menegaskan "Negara Indonesia ialah Negara Kesatuan, yang berbentuk Republik". Konsekuensinya, kedaulatan berada di tangan pemerintah pusat dengan otonomi yang diberikan kepada daerah.',
+  },
+  {
+    id: 'twk-19',
+    subtes: 'twk',
+    aspek: 'Pilar Negara',
+    soal: 'Lambang negara Indonesia adalah...',
+    opsi: ['Bendera Merah Putih', 'Garuda Pancasila', 'Lagu Indonesia Raya', 'Bahasa Indonesia', 'Monumen Nasional'],
+    jawaban: 1,
+    pembahasan:
+      'Garuda Pancasila adalah lambang negara, sedangkan Merah Putih adalah bendera, Indonesia Raya adalah lagu kebangsaan, dan Bahasa Indonesia adalah bahasa negara. Keempatnya diatur dalam UU No. 24 Tahun 2009.',
+  },
+  {
+    id: 'twk-20',
+    subtes: 'twk',
+    aspek: 'Pilar Negara',
+    soal: 'Nilai-nilai Pancasila sebagai ideologi terbuka bersifat...',
+    opsi: [
+      'Kaku dan tidak dapat ditafsirkan',
+      'Dapat dikembangkan sesuai perkembangan zaman tanpa mengubah nilai dasar',
+      'Bebas diubah sesuai keinginan penguasa',
+      'Hanya berlaku bagi pejabat negara',
+      'Berlaku saat masa perjuangan saja',
+    ],
+    jawaban: 1,
+    pembahasan:
+      'Ideologi terbuka memiliki nilai dasar yang tetap, nilai instrumental yang dapat disesuaikan, dan nilai praksis dalam penerapan sehari-hari. Perubahan hanya terjadi pada cara penerapan, bukan pada nilai dasarnya.',
+  },
+  {
+    id: 'twk-21',
+    subtes: 'twk',
+    aspek: 'Bahasa Negara',
+    soal: 'Kedudukan Bahasa Indonesia menurut UUD 1945 Pasal 36 adalah...',
+    opsi: [
+      'Bahasa resmi daerah',
+      'Bahasa negara',
+      'Bahasa pengantar pendidikan saja',
+      'Bahasa persatuan suku',
+      'Bahasa kerja ASEAN',
+    ],
+    jawaban: 1,
+    pembahasan:
+      'Pasal 36 menyebut "Bahasa Negara ialah Bahasa Indonesia". Sementara kedudukan sebagai bahasa persatuan muncul dari Sumpah Pemuda 1928.',
+  },
+  {
+    id: 'twk-22',
+    subtes: 'twk',
+    aspek: 'Bahasa Negara',
+    soal: 'Penulisan kata baku yang benar adalah...',
+    opsi: ['analisa', 'praktek', 'jaman', 'risiko', 'kwalitas'],
+    jawaban: 3,
+    pembahasan:
+      'Bentuk baku menurut KBBI adalah analisis, praktik, zaman, risiko, dan kualitas. Kata "risiko" sudah benar sesuai kaidah.',
+  },
+  {
+    id: 'twk-23',
+    subtes: 'twk',
+    aspek: 'Bahasa Negara',
+    soal: 'Kalimat yang menggunakan ejaan sesuai PUEBI adalah...',
+    opsi: [
+      'Ia membeli buku, pulpen dan pensil.',
+      'Ia membeli buku, pulpen, dan pensil.',
+      'ia membeli buku, pulpen, dan pensil.',
+      'Ia membeli buku; pulpen; dan pensil.',
+      'Ia membeli buku pulpen dan pensil.',
+    ],
+    jawaban: 1,
+    pembahasan:
+      'PUEBI mewajibkan tanda koma sebelum "dan" pada perincian lebih dari dua unsur. Huruf pertama awal kalimat juga harus kapital.',
+  },
+  {
+    id: 'twk-24',
+    subtes: 'twk',
+    aspek: 'Bahasa Negara',
+    soal: 'Fungsi Bahasa Indonesia sebagai bahasa pengantar resmi di lembaga pendidikan tercantum dalam...',
+    opsi: [
+      'UU No. 24 Tahun 2009',
+      'UU No. 20 Tahun 2003',
+      'UU No. 12 Tahun 2011',
+      'UU No. 5 Tahun 2014',
+      'UU No. 17 Tahun 2003',
+    ],
+    jawaban: 0,
+    pembahasan:
+      'UU No. 24 Tahun 2009 tentang Bendera, Bahasa, dan Lambang Negara serta Lagu Kebangsaan mengatur Bahasa Indonesia sebagai bahasa pengantar resmi di lembaga pendidikan. UU No. 20 Tahun 2003 adalah Sistem Pendidikan Nasional.',
+  },
+  {
+    id: 'twk-25',
+    subtes: 'twk',
+    aspek: 'Bahasa Negara',
+    soal: 'Penulisan gelar yang benar menurut PUEBI adalah...',
+    opsi: [
+      'Fatimah, S.Si',
+      'Fatimah, S.Si.',
+      'Fatimah S.Si.',
+      'Fatimah, S.Si., M.Si',
+      'Fatimah S.Si',
+    ],
+    jawaban: 1,
+    pembahasan:
+      'Gelar ditulis di belakang nama dengan tanda koma, dan singkatan gelar diakhiri titik. Jadi penulisan yang benar: Fatimah, S.Si. Untuk dua gelar: Fatimah, S.Si., M.Si.',
+  },
+]
