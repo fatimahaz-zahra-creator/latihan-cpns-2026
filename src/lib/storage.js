@@ -51,31 +51,34 @@ export const simpan = tulis
 // ---------- riwayat latihan harian ----------
 
 export function bacaRiwayat() {
-  return baca('riwayat', [])
+  const d = baca('riwayat', [])
+  return Array.isArray(d) ? d : []
 }
 
 export function tambahRiwayat(entri) {
   const daftar = bacaRiwayat()
-  daftar.push({ ...entri, waktu: entri.waktu || new Date().toISOString() })
+  daftar.push({ ...entri, waktu: entri?.waktu || new Date().toISOString() })
   return tulis('riwayat', daftar.slice(-500))
 }
 
 // ---------- riwayat simulasi ----------
 
 export function bacaRiwayatSimulasi() {
-  return baca('riwayatSimulasi', [])
+  const d = baca('riwayatSimulasi', [])
+  return Array.isArray(d) ? d : []
 }
 
 export function tambahRiwayatSimulasi(entri) {
   const daftar = bacaRiwayatSimulasi()
-  daftar.push({ ...entri, waktu: entri.waktu || new Date().toISOString() })
+  daftar.push({ ...entri, waktu: entri?.waktu || new Date().toISOString() })
   return tulis('riwayatSimulasi', daftar.slice(-200))
 }
 
 // ---------- bank soal salah ----------
 
 export function bacaSoalSalah() {
-  return baca('soalSalah', [])
+  const d = baca('soalSalah', [])
+  return Array.isArray(d) ? d : []
 }
 
 export function catatSoalSalah(soal, jawabanUser) {
@@ -110,7 +113,8 @@ export function hapusSoalSalah(id) {
 // ---------- soal yang pernah muncul ----------
 
 export function bacaPernahMuncul() {
-  return baca('pernahMuncul', [])
+  const d = baca('pernahMuncul', [])
+  return Array.isArray(d) ? d : []
 }
 
 export function tandaiMuncul(id) {
@@ -121,10 +125,16 @@ export function tandaiMuncul(id) {
   return tulis('pernahMuncul', daftar.slice(-3000))
 }
 
+export function sudahMuncul(id) {
+  if (!id) return false
+  return bacaPernahMuncul().includes(id)
+}
+
 // ---------- mode jelajah ----------
 
 export function muatJelajah() {
-  return baca('jelajah', [])
+  const d = baca('jelajah', [])
+  return Array.isArray(d) ? d : []
 }
 
 export function simpanJelajah(daftar) {
@@ -157,7 +167,7 @@ export function imporCadangan(teks) {
     return { ok: false, pesan: 'File cadangan tidak bisa dibaca.' }
   }
   const data = isi?.data
-  if (!data || typeof data !== 'object') {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
     return { ok: false, pesan: 'Struktur cadangan tidak dikenali.' }
   }
   if (!adaStorage()) {
