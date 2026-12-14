@@ -1,0 +1,280 @@
+// tipe: 'kognitif' (ada jawaban benar) | 'kepribadian' (tidak ada benar/salah)
+export const soalPsikotes = [
+  // ===== DERET ANGKA =====
+  {
+    id: 'psi-01',
+    subtes: 'psikotes',
+    tipe: 'kognitif',
+    aspek: 'Deret Angka',
+    soal: 'Lanjutkan deret berikut: 3, 6, 12, 24, ...',
+    opsi: ['36', '42', '48', '54', '60'],
+    jawaban: 2,
+    pembahasan:
+      'Setiap suku dikalikan 2: \\(3 \\times 2 = 6\\), \\(6 \\times 2 = 12\\), \\(12 \\times 2 = 24\\), maka \\(24 \\times 2 = 48\\).',
+  },
+  {
+    id: 'psi-02',
+    subtes: 'psikotes',
+    tipe: 'kognitif',
+    aspek: 'Deret Angka',
+    soal: 'Lanjutkan deret berikut: 2, 5, 10, 17, 26, ...',
+    opsi: ['35', '36', '37', '38', '40'],
+    jawaban: 2,
+    pembahasan:
+      'Selisih antarsuku naik 2: 3, 5, 7, 9, maka selisih berikutnya 11 sehingga \\(26 + 11 = 37\\). Pola lain: \\(n^2 + 1\\).',
+  },
+  {
+    id: 'psi-03',
+    subtes: 'psikotes',
+    tipe: 'kognitif',
+    aspek: 'Deret Angka',
+    soal: 'Lanjutkan deret berikut: 1, 1, 2, 3, 5, 8, ...',
+    opsi: ['11', '12', '13', '14', '15'],
+    jawaban: 2,
+    pembahasan:
+      'Deret Fibonacci: setiap suku adalah jumlah dua suku sebelumnya, \\(5 + 8 = 13\\).',
+  },
+  {
+    id: 'psi-04',
+    subtes: 'psikotes',
+    tipe: 'kognitif',
+    aspek: 'Deret Angka',
+    soal: 'Lanjutkan deret berikut: 100, 96, 88, 76, 60, ...',
+    opsi: ['40', '42', '44', '46', '48'],
+    jawaban: 0,
+    pembahasan:
+      'Selisihnya membesar 4: \\(-4, -8, -12, -16\\), maka selisih berikutnya \\(-20\\) sehingga \\(60 - 20 = 40\\).',
+  },
+  {
+    id: 'psi-05',
+    subtes: 'psikotes',
+    tipe: 'kognitif',
+    aspek: 'Deret Angka',
+    soal: 'Lanjutkan deret berikut: 4, 9, 16, 25, ...',
+    opsi: ['30', '32', '36', '40', '49'],
+    jawaban: 2,
+    pembahasan:
+      'Bilangan kuadrat: \\(2^2, 3^2, 4^2, 5^2\\), maka suku berikutnya \\(6^2 = 36\\).',
+  },
+  {
+    id: 'psi-06',
+    subtes: 'psikotes',
+    tipe: 'kognitif',
+    aspek: 'Deret Angka',
+    soal: 'Lanjutkan deret berikut: 81, 27, 9, 3, ...',
+    opsi: ['0', '1', '1,5', '2', '3'],
+    jawaban: 1,
+    pembahasan:
+      'Setiap suku dibagi 3: \\(81 \\div 3 = 27\\), \\(27 \\div 3 = 9\\), \\(9 \\div 3 = 3\\), maka \\(3 \\div 3 = 1\\).',
+  },
+  {
+    id: 'psi-07',
+    subtes: 'psikotes',
+    tipe: 'kognitif',
+    aspek: 'Deret Angka',
+    soal: 'Lanjutkan deret berikut: 7, 14, 12, 24, 22, ...',
+    opsi: ['40', '42', '44', '46', '48'],
+    jawaban: 2,
+    pembahasan:
+      'Pola bergantian: \\(\\times 2\\) lalu \\(-2\\). \\(7 \\times 2 = 14\\), \\(14 - 2 = 12\\), \\(12 \\times 2 = 24\\), \\(24 - 2 = 22\\), maka \\(22 \\times 2 = 44\\).',
+  },
+  {
+    id: 'psi-08',
+    subtes: 'psikotes',
+    tipe: 'kognitif',
+    aspek: 'Deret Angka',
+    soal: 'Lanjutkan deret berikut: 2, 3, 5, 9, 17, ...',
+    opsi: ['25', '29', '31', '33', '35'],
+    jawaban: 3,
+    pembahasan:
+      'Selisihnya berlipat dua: \\(1, 2, 4, 8\\), maka selisih berikutnya 16 sehingga \\(17 + 16 = 33\\). Pola lain: \\(a_{n+1} = 2a_n - 1\\).',
+  },
+  // ===== PENALARAN =====
+  {
+    id: 'psi-09',
+    subtes: 'psikotes',
+    tipe: 'kognitif',
+    aspek: 'Penalaran',
+    soal: 'Semua pegawai DJBC wajib memahami ketentuan kepabeanan. Andi adalah pegawai DJBC. Kesimpulan yang tepat...',
+    opsi: [
+      'Andi mungkin memahami ketentuan kepabeanan',
+      'Andi wajib memahami ketentuan kepabeanan',
+      'Andi tidak memahami ketentuan kepabeanan',
+      'Andi hanya memahami cukai',
+      'Tidak dapat disimpulkan',
+    ],
+    jawaban: 1,
+    pembahasan:
+      'Ini silogisme modus ponens: premis umum berlaku untuk semua pegawai DJBC, dan Andi termasuk di dalamnya, sehingga kesimpulannya berlaku pasti untuk Andi.',
+  },
+  {
+    id: 'psi-10',
+    subtes: 'psikotes',
+    tipe: 'kognitif',
+    aspek: 'Penalaran',
+    soal: 'Jika impor meningkat maka penerimaan bea masuk naik. Ternyata penerimaan bea masuk tidak naik. Kesimpulan yang tepat...',
+    opsi: [
+      'Impor meningkat',
+      'Impor tidak meningkat',
+      'Impor tetap',
+      'Penerimaan cukai turun',
+      'Tidak dapat disimpulkan',
+    ],
+    jawaban: 1,
+    pembahasan:
+      'Ini modus tollens: dari \\(p \\rightarrow q\\) dan \\(\\lnot q\\) diperoleh \\(\\lnot p\\). Jadi impor tidak meningkat.',
+  },
+  {
+    id: 'psi-11',
+    subtes: 'psikotes',
+    tipe: 'kognitif',
+    aspek: 'Penalaran',
+    soal: 'A lebih tinggi dari B. C lebih rendah dari B. D lebih tinggi dari A. Urutan dari yang tertinggi adalah...',
+    opsi: ['D, A, B, C', 'A, D, B, C', 'D, B, A, C', 'A, B, D, C', 'C, B, A, D'],
+    jawaban: 0,
+    pembahasan:
+      'D > A > B > C. D paling tinggi karena melebihi A, dan C paling rendah karena di bawah B.',
+  },
+  {
+    id: 'psi-12',
+    subtes: 'psikotes',
+    tipe: 'kognitif',
+    aspek: 'Penalaran',
+    soal: 'Sebuah barang berharga CIF USD 500 dengan tarif bea masuk 10%. Bea masuk yang harus dibayar adalah...',
+    opsi: ['USD 25', 'USD 40', 'USD 50', 'USD 75', 'USD 100'],
+    jawaban: 2,
+    pembahasan:
+      'Bea masuk \\(= 10\\% \\times 500 = 50\\) USD.',
+  },
+  {
+    id: 'psi-13',
+    subtes: 'psikotes',
+    tipe: 'kognitif',
+    aspek: 'Penalaran',
+    soal: 'Sebuah pekerjaan selesai dalam 12 hari oleh 6 orang. Jika dikerjakan 9 orang dengan kecepatan sama, waktu yang dibutuhkan...',
+    opsi: ['6 hari', '7 hari', '8 hari', '9 hari', '10 hari'],
+    jawaban: 2,
+    pembahasan:
+      'Perbandingan berbalik nilai: \\(6 \\times 12 = 9 \\times t\\), sehingga \\(t = \\frac{72}{9} = 8\\) hari.',
+  },
+  {
+    id: 'psi-14',
+    subtes: 'psikotes',
+    tipe: 'kognitif',
+    aspek: 'Penalaran',
+    soal: 'Semua barang kena cukai diawasi DJBC. Sebagian barang di gudang X adalah barang kena cukai. Kesimpulan yang tepat...',
+    opsi: [
+      'Semua barang di gudang X diawasi DJBC',
+      'Sebagian barang di gudang X diawasi DJBC',
+      'Tidak ada barang di gudang X yang diawasi DJBC',
+      'Gudang X adalah kawasan berikat',
+      'Tidak dapat disimpulkan',
+    ],
+    jawaban: 1,
+    pembahasan:
+      'Silogisme dengan premis khusus: hanya sebagian barang di gudang X yang merupakan barang kena cukai, sehingga hanya sebagian itu yang diawasi DJBC.',
+  },
+  // ===== KEPRIBADIAN (tidak ada jawaban benar/salah) =====
+  {
+    id: 'psi-15',
+    subtes: 'psikotes',
+    tipe: 'kepribadian',
+    aspek: 'Kepribadian',
+    soal: 'Ketika menghadapi pekerjaan yang menumpuk, saya cenderung...',
+    opsi: [
+      'Menyusun daftar prioritas lalu mengerjakannya satu per satu',
+      'Mengerjakan yang paling mudah lebih dulu',
+      'Meminta bantuan rekan sejak awal',
+      'Menunda sampai ada tenggat mendesak',
+      'Bekerja lembur tanpa perencanaan',
+    ],
+    jawaban: null,
+    pembahasan:
+      'Tidak ada jawaban benar atau salah. Opsi pertama paling mencerminkan pengelolaan diri yang terencana, tetapi jawaban jujur lebih penting daripada jawaban yang tampak ideal.',
+  },
+  {
+    id: 'psi-16',
+    subtes: 'psikotes',
+    tipe: 'kepribadian',
+    aspek: 'Kepribadian',
+    soal: 'Dalam kerja tim, peran yang paling sering saya ambil adalah...',
+    opsi: [
+      'Penggerak yang mengingatkan tenggat',
+      'Pemikir yang menyusun rencana',
+      'Penengah saat terjadi perbedaan pendapat',
+      'Pelaksana yang mengerjakan detail',
+      'Pengamat yang memberi masukan saat diminta',
+    ],
+    jawaban: null,
+    pembahasan:
+      'Semua peran dibutuhkan dalam tim. Jawab sesuai kecenderungan nyata Anda, bukan peran yang terdengar paling menonjol.',
+  },
+  {
+    id: 'psi-17',
+    subtes: 'psikotes',
+    tipe: 'kepribadian',
+    aspek: 'Kepribadian',
+    soal: 'Saat menerima kritik dari atasan, reaksi pertama saya adalah...',
+    opsi: [
+      'Mendengarkan, mencatat, lalu memperbaiki',
+      'Membela diri dengan alasan',
+      'Diam dan merasa kecewa',
+      'Meminta pendapat rekan lain',
+      'Menganggap kritik itu wajar dan langsung lanjut kerja',
+    ],
+    jawaban: null,
+    pembahasan:
+      'Soal ini mengukur keterbukaan terhadap umpan balik. Tidak ada jawaban benar, tetapi jawaban yang jujur akan lebih berguna untuk refleksi Anda sendiri.',
+  },
+  {
+    id: 'psi-18',
+    subtes: 'psikotes',
+    tipe: 'kepribadian',
+    aspek: 'Kepribadian',
+    soal: 'Saya lebih nyaman bekerja...',
+    opsi: [
+      'Dengan prosedur yang jelas dan rinci',
+      'Dengan kebebasan menentukan cara sendiri',
+      'Dalam tim besar dengan banyak interaksi',
+      'Sendiri dengan fokus penuh',
+      'Bergantian antara tugas lapangan dan kantor',
+    ],
+    jawaban: null,
+    pembahasan:
+      'Tidak ada preferensi yang lebih baik. Jawaban ini menggambarkan gaya kerja, bukan kompetensi.',
+  },
+  {
+    id: 'psi-19',
+    subtes: 'psikotes',
+    tipe: 'kepribadian',
+    aspek: 'Kepribadian',
+    soal: 'Ketika menemukan kesalahan dalam pekerjaan saya sendiri, saya biasanya...',
+    opsi: [
+      'Segera memperbaiki dan memberi tahu pihak terkait',
+      'Memperbaiki diam-diam',
+      'Menunggu ada yang menyadari',
+      'Mencari penyebab agar tidak terulang',
+      'Merasa cemas berkepanjangan',
+    ],
+    jawaban: null,
+    pembahasan:
+      'Ini mengukur orientasi pada akuntabilitas dan perbaikan. Semua opsi bisa dipilih sesuai pengalaman nyata Anda.',
+  },
+  {
+    id: 'psi-20',
+    subtes: 'psikotes',
+    tipe: 'kepribadian',
+    aspek: 'Kepribadian',
+    soal: 'Hal yang paling memotivasi saya dalam bekerja adalah...',
+    opsi: [
+      'Memberi manfaat nyata bagi masyarakat',
+      'Menyelesaikan tantangan yang sulit',
+      'Mendapat pengakuan atas kinerja',
+      'Stabilitas dan keamanan karier',
+      'Peluang belajar hal baru',
+    ],
+    jawaban: null,
+    pembahasan:
+      'Semua motivasi sah. Untuk formasi pelayanan publik, motivasi memberi manfaat bagi masyarakat relevan, tetapi jawaban jujur tetap yang paling bernilai.',
+  },
+]
