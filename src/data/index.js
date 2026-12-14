@@ -4,15 +4,18 @@ import { soalTKP } from './soal-tkp.js'
 import { soalSKB } from './soal-skb.js'
 import { soalPsikotes } from './soal-psikotes.js'
 
-const normal = (q, s) => ({
-  ...q,
-  subtes: q.subtes || s,
-  pilihan: q.pilihan || q.opsi || [],
-  jawaban:
-    typeof q.jawaban === 'number'
-      ? q.pilihan?.[q.jawaban] ?? q.opsi?.[q.jawaban]
-      : q.jawaban,
-})
+const normal = (q, s) => {
+  const mentah = q.pilihan || q.opsi || []
+  const teks = mentah.map((o) => (typeof o === 'string' ? o : o?.teks ?? ''))
+  return {
+    ...q,
+    subtes: q.subtes || s,
+    pilihan: teks,
+    skor: q.skor || mentah.map((o) => o?.skor ?? 0),
+    jawaban:
+      typeof q.jawaban === 'number' ? teks[q.jawaban] : q.jawaban,
+  }
+}
 
 // ---------- kumpulan soal per subtes ----------
 export const BANK = {
