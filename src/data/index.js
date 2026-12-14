@@ -4,13 +4,23 @@ import { soalTKP } from './soal-tkp.js'
 import { soalSKB } from './soal-skb.js'
 import { soalPsikotes } from './soal-psikotes.js'
 
+const normal = (q, s) => ({
+  ...q,
+  subtes: q.subtes || s,
+  pilihan: q.pilihan || q.opsi || [],
+  jawaban:
+    typeof q.jawaban === 'number'
+      ? q.pilihan?.[q.jawaban] ?? q.opsi?.[q.jawaban]
+      : q.jawaban,
+})
+
 // ---------- kumpulan soal per subtes ----------
 export const BANK = {
-  twk: soalTWK,
-  tiu: soalTIU,
-  tkp: soalTKP,
-  skb: soalSKB,
-  psikotes: soalPsikotes,
+  twk: soalTWK.map((q) => normal(q, 'twk')),
+  tiu: soalTIU.map((q) => normal(q, 'tiu')),
+  tkp: soalTKP.map((q) => normal(q, 'tkp')),
+  skb: soalSKB.map((q) => normal(q, 'skb')),
+  psikotes: soalPsikotes.map((q) => normal(q, 'psikotes')),
 }
 
 export const SUBTES = ['twk', 'tiu', 'tkp', 'skb', 'psikotes']
