@@ -198,7 +198,7 @@ export default function Progres() {
         <div className="space-y-3">
           {rekomendasi.length === 0 && (
             <p className="rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-500 shadow-sm">
-              Belum ada data latihan. Kerjakan beberapa sesi dulu di Harini atau
+              Belum ada data latihan. Kerjakan beberapa sesi dulu di Hari Ini atau
               Latihan, lalu rekomendasi akan muncul di sini.
             </p>
           )}
