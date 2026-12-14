@@ -13,7 +13,7 @@ const KOMPOSISI = [
 const DURASI = 100 * 60 // 100 menit dalam detik
 
 // Ambang batas jalur umum
-const AMBANG = { twk: 65, tiu: 80, tkp: 166, total: 311 }
+const AMBANG = { twk: 65, tiu: 85, tkp: 166, total: 311 }
 
 export default function Simulasi() {
   const hariIni = tanggalHariIni()
