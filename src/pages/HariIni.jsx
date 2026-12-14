@@ -1,6 +1,5 @@
 import { useMemo, useState, useEffect } from 'react'
 import { SUBTES, setSoalHarian, tanggalHariIni, benihHarian } from '../lib/seed.js'
-import { variasiBatch } from '../lib/generator.js'
 import {
   muatStreak,
   simpanStreak,
