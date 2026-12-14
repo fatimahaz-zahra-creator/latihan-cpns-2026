@@ -12,8 +12,7 @@ const normal = (q, s) => {
     subtes: q.subtes || s,
     pilihan: teks,
     skor: q.skor || mentah.map((o) => o?.skor ?? 0),
-    jawaban:
-      typeof q.jawaban === 'number' ? teks[q.jawaban] : q.jawaban,
+    jawaban: typeof q.jawaban === 'number' ? teks[q.jawaban] : q.jawaban,
   }
 }
 
