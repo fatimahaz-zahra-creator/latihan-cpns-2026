@@ -1,6 +1,6 @@
 import { useMemo, useState, useEffect } from 'react'
 import { SUBTES, setSoalHarian, tanggalHariIni, benihHarian } from '../lib/seed.js'
-import { variasiBatch, campurSoal } from '../lib/generator.js'
+import { variasiBatch } from '../lib/generator.js'
 import {
   muatStreak,
   simpanStreak,
@@ -32,13 +32,11 @@ export default function Harini() {
 
   // Set soal harian: 3 per subtes, campuran statis + variasi.
   // useMemo supaya tidak dibuat ulang tiap render.
-  const setHarian = useMemo(() => {
-    const hasil = {}
-    for (const s of SUBTES) {
-      hasil[s] = campurSoal(bankSoal[s] || [], s, 3, { tanggal: hariIni })
-    }
-    return hasil
-  }, [hariIni])
+  // ganti seluruh useMemo setHarian dengan ini
+  const setHarian = useMemo(
+    () => setSoalHarian(bankSoal, hariIni),
+    [hariIni]
+  )
 
   // Tandai soal yang muncul (untuk filter "belum pernah muncul" di Jelajah)
   useEffect(() => {
