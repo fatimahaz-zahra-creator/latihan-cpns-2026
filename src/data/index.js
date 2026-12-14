@@ -107,11 +107,15 @@ export function validasiBank() {
 
       // TKP memakai skor 1–5 per opsi, bukan satu jawaban benar
       if (s === 'tkp') {
-        if (!Array.isArray(q.skor) || q.skor.length !== 5) {
+        const skor = q.skor || (q.opsi || []).map((o) => o?.skor ?? 0)
+        if (!Array.isArray(skor) || skor.length !== 5) {
           masalah.push(`${tanda}: skor TKP harus 5 angka (1–5).`)
-        } else if (q.skor.some((n) => n < 1 || n > 5)) {
+        } else if (skor.some((n) => n < 1 || n > 5)) {
           masalah.push(`${tanda}: skor TKP di luar rentang 1–5.`)
         }
+      } else if (!q.pilihan.includes(q.jawaban)) {
+        masalah.push(`${tanda}: jawaban tidak ada di daftar pilihan.`)
+      }
       }
     }
   }
