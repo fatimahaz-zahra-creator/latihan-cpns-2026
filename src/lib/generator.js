@@ -1,370 +1,413 @@
-import { acakDariBenih } from './seed.js'
+// src/lib/generator.js
+// Generator soal: membuat soal baru dari pola yang sama, supaya soal
+// berganti tiap hari dan berbeda tiap perangkat tanpa bank soal raksasa.
+// Semua acak bersifat deterministik (benih -> hasil sama).
 
-// ---------- utilitas ----------
-const pilih = (acak, arr) => arr[Math.floor(acak() * arr.length)]
-const antara = (acak, min, max) => min + Math.floor(acak() * (max - min + 1))
+import { buatRng } from './seed.js'
 
-function kocok(acak, arr) {
+// ---------- helper ----------
+
+function pilih(rng, arr) {
+  return arr[Math.floor(rng() * arr.length)]
+}
+
+function acakInt(rng, min, max) {
+  return min + Math.floor(rng() * (max - min + 1))
+}
+
+function kocok(rng, arr) {
   const a = [...arr]
   for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(acak() * (i + 1))
+    const j = Math.floor(rng() * (i + 1))
     ;[a[i], a[j]] = [a[j], a[i]]
   }
   return a
 }
 
-const HURUF = ['A', 'B', 'C', 'D', 'E']
-
-// Menyusun ulang pilihan agar jawaban benar tidak selalu di posisi yang sama,
-// lalu mengembalikan kunci jawaban yang baru.
-function susunPilihan(acak, benar, pengecoh) {
-  const semua = kocok(acak, [benar, ...pengecoh])
-  const idx = semua.indexOf(benar)
-  return { pilihan: semua, jawaban: HURUF[idx] }
+function opsiBenar(rng, jawaban, pengganggu) {
+  const opsi = kocok(rng, [jawaban, ...pengganggu]).slice(0, 4)
+  return { opsi, kunci: opsi.indexOf(jawaban) }
 }
 
-// ---------- POLA: deret angka (TIU numerik) ----------
-const POLA_DERET = [
-  {
-    nama: 'aritmetika',
-    buat(acak) {
-      const awal = antara(acak, 2, 12)
-      const beda = antara(acak, 2, 9)
-      const deret = [0, 1, 2, 3, 4, 5].map((i) => awal + i * beda)
-      const jawab = awal + 6 * beda
-      const pengecoh = [jawab - beda, jawab + beda, jawab + 2, jawab - 2]
-      return {
-        deret: deret.join(', ') + ', ...',
-        benar: String(jawab),
-        pengecoh: pengecoh.map(String),
-        pembahasan: `Beda antar suku tetap ${beda}. Suku berikutnya = ${deret[5]} + ${beda} = ${jawab}.`,
-      }
-    },
-  },
-  {
-    nama: 'geometri',
-    buat(acak) {
-      const awal = antara(acak, 1, 4)
-      const rasio = antara(acak, 2, 3)
-      const deret = [0, 1, 2, 3, 4].map((i) => awal * rasio ** i)
-      const jawab = awal * rasio ** 5
-      const pengecoh = [jawab / rasio, jawab + rasio, jawab - awal, jawab * 2]
-      return {
-        deret: deret.join(', ') + ', ...',
-        benar: String(jawab),
-        pengecoh: pengecoh.map((n) => String(Math.round(n))),
-        pembahasan: `Rasio tetap ${rasio}. Suku berikutnya = ${deret[4]} × ${rasio} = ${jawab}.`,
-      }
-    },
-  },
-  {
-    nama: 'kuadrat',
-    buat(acak) {
-      const mulai = antara(acak, 1, 4)
-      const deret = [0, 1, 2, 3, 4].map((i) => (mulai + i) ** 2)
-      const jawab = (mulai + 5) ** 2
-      const pengecoh = [jawab - 1, jawab + 1, (mulai + 4) ** 2, jawab + mulai]
-      return {
-        deret: deret.join(', ') + ', ...',
-        benar: String(jawab),
-        pengecoh: pengecoh.map(String),
-        pembahasan: `Deret ini kuadrat bilangan berurutan: ${mulai}², ${mulai + 1}², dst. Suku berikutnya = ${mulai + 5}² = ${jawab}.`,
-      }
-    },
-  },
-  {
-    nama: 'fibonacci',
-    buat(acak) {
-      const a = antara(acak, 1, 4)
-      const b = antara(acak, 2, 6)
-      const deret = [a, b]
-      while (deret.length < 6) deret.push(deret.at(-1) + deret.at(-2))
-      const jawab = deret.at(-1) + deret.at(-2)
-      const pengecoh = [jawab - 1, jawab + 1, jawab + deret.at(-2), jawab - deret.at(-2)]
-      return {
-        deret: deret.join(', ') + ', ...',
-        benar: String(jawab),
-        pengecoh: pengecoh.map(String),
-        pembahasan: `Setiap suku adalah jumlah dua suku sebelumnya. ${deret.at(-2)} + ${deret.at(-1)} = ${jawab}.`,
-      }
-    },
-  },
+// ---------- TWK ----------
+
+const PANCASILA = [
+  'Ketuhanan Yang Maha Esa',
+  'Kemanusiaan yang adil dan beradab',
+  'Persatuan Indonesia',
+  'Kerakyatan yang dipimpin oleh hikmat kebijaksanaan dalam permusyawaratan/perwakilan',
+  'Keadilan sosial bagi seluruh rakyat Indonesia',
 ]
 
-// ---------- POLA: persentase (TIU numerik) ----------
-const POLA_PERSEN = [
-  {
-    nama: 'diskon',
-    buat(acak) {
-      const harga = antara(acak, 4, 20) * 25000
-      const diskon = pilih(acak, [10, 15, 20, 25])
-      const bayar = harga - (harga * diskon) / 100
-      const pengecoh = [
-        harga - (harga * diskon) / 100 + 5000,
-        harga - (harga * (diskon + 5)) / 100,
-        harga,
-        harga - (harga * diskon) / 100 - 5000,
-      ]
-      return {
-        soal: `Sebuah barang berharga Rp${harga.toLocaleString('id-ID')} diberi diskon ${diskon}%. Berapa rupiah yang harus dibayar?`,
-        benar: `Rp${bayar.toLocaleString('id-ID')}`,
-        pengecoh: pengecoh.map((n) => `Rp${Math.round(n).toLocaleString('id-ID')}`),
-        pembahasan: `Diskon = ${diskon}% × Rp${harga.toLocaleString('id-ID')} = Rp${((harga * diskon) / 100).toLocaleString('id-ID')}. Harga bayar = Rp${harga.toLocaleString('id-ID')} − Rp${((harga * diskon) / 100).toLocaleString('id-ID')} = Rp${bayar.toLocaleString('id-ID')}.`,
-      }
-    },
-  },
-  {
-    nama: 'kenaikan',
-    buat(acak) {
-      const awal = antara(acak, 2, 12) * 50000
-      const naik = pilih(acak, [10, 20, 25, 40])
-      const akhir = awal + (awal * naik) / 100
-      const pengecoh = [awal + (awal * (naik + 10)) / 100, awal, akhir - 10000, akhir + 10000]
-      return {
-        soal: `Gaji Rp${awal.toLocaleString('id-ID')} naik ${naik}%. Berapa gaji setelah kenaikan?`,
-        benar: `Rp${akhir.toLocaleString('id-ID')}`,
-        pengecoh: pengecoh.map((n) => `Rp${Math.round(n).toLocaleString('id-ID')}`),
-        pembahasan: `Kenaikan = ${naik}% × Rp${awal.toLocaleString('id-ID')} = Rp${((awal * naik) / 100).toLocaleString('id-ID')}. Gaji baru = Rp${awal.toLocaleString('id-ID')} + Rp${((awal * naik) / 100).toLocaleString('id-ID')} = Rp${akhir.toLocaleString('id-ID')}.`,
-      }
-    },
-  },
-]
+function soalTwk(rng, n) {
+  const jenis = n % 3
 
-// ---------- POLA: perbandingan (TIU numerik) ----------
-function polaPerbandingan(acak) {
-  const k = antara(acak, 2, 5)
-  const a = antara(acak, 2, 9)
-  const b = a * k
-  const total = a + b
-  const pengecoh = [total - a, total + a, total * k, total - 1]
-  return {
-    soal: `Perbandingan uang Ani dan Budi adalah ${a} : ${b}. Jika jumlah uang mereka Rp${(total * 10000).toLocaleString('id-ID')}, berapa uang Ani?`,
-    benar: `Rp${(a * 10000).toLocaleString('id-ID')}`,
-    pengecoh: pengecoh.map((n) => `Rp${(n * 10000).toLocaleString('id-ID')}`),
-    pembahasan: `Jumlah bagian = ${a} + ${b} = ${total}. Uang Ani = (${a}/${total}) × Rp${(total * 10000).toLocaleString('id-ID')} = Rp${(a * 10000).toLocaleString('id-ID')}.`,
-  }
-}
-
-// ---------- POLA: silogisme (TIU verbal) ----------
-const POLA_SILOGISME = [
-  {
-    nama: 'modus ponens',
-    buat(acak) {
-      const subjek = pilih(acak, ['Pegawai', 'Mahasiswa', 'Petani', 'Nelayan'])
-      const sifatA = pilih(acak, ['rajin', 'disiplin', 'teliti', 'jujur'])
-      const sifatB = pilih(acak, ['naik jabatan', 'lulus cepat', 'panen melimpah', 'dapat bonus'])
-      return {
-        soal: `Semua ${subjek.toLowerCase()} yang ${sifatA} akan ${sifatB}. Andi adalah ${subjek.toLowerCase()} yang ${sifatA}. Kesimpulan yang tepat adalah...`,
-        benar: `Andi akan ${sifatB}`,
-        pengecoh: [
-          `Andi tidak akan ${sifatB}`,
-          `Semua yang ${sifatB} adalah ${subjek.toLowerCase()}`,
-          `Andi mungkin akan ${sifatB}`,
-          `Tidak dapat disimpulkan`,
-        ],
-        pembahasan: `Premis umum berlaku untuk semua ${subjek.toLowerCase()} yang ${sifatA}, dan Andi memenuhi syarat itu. Jadi kesimpulannya pasti: Andi akan ${sifatB}.`,
-      }
-    },
-  },
-  {
-    nama: 'modus tollens',
-    buat(acak) {
-      const syarat = pilih(acak, ['lulus seleksi', 'membayar iuran', 'hadir rapat', 'mengumpulkan berkas'])
-      const akibat = pilih(acak, ['dapat mengikuti tes', 'terdaftar sebagai anggota', 'berhak memberi suara', 'dapat ikut seleksi'])
-      return {
-        soal: `Jika ${syarat}, maka ${akibat}. Rina tidak ${akibat}. Kesimpulan yang tepat adalah...`,
-        benar: `Rina tidak ${syarat}`,
-        pengecoh: [
-          `Rina ${syarat}`,
-          `Rina mungkin ${syarat}`,
-          `Rina tidak ${syarat} atau tidak ${akibat}`,
-          `Tidak dapat disimpulkan`,
-        ],
-        pembahasan: `Ini modus tollens: jika P maka Q, dan Q tidak terjadi, maka P juga tidak terjadi. Jadi Rina tidak ${syarat}.`,
-      }
-    },
-  },
-]
-
-// ---------- POLA: antonim / sinonim (TIU verbal) ----------
-const PASANGAN_KATA = [
-  ['abstrak', 'konkret'],
-  ['gagal', 'berhasil'],
-  ['hemat', 'boros'],
-  ['ramai', 'sepi'],
-  ['kuat', 'lemah'],
-  ['tinggi', 'rendah'],
-  ['awal', 'akhir'],
-  ['asli', 'palsu'],
-  ['longgar', 'ketat'],
-  ['sempit', 'luas'],
-]
-
-function polaAntonim(acak) {
-  const [a, b] = pilih(acak, PASANGAN_KATA)
-  const lain = kocok(acak, PASANGAN_KATA.filter((p) => p[0] !== a)).slice(0, 3)
-  return {
-    soal: `Antonim dari kata "${a}" adalah...`,
-    benar: b,
-    pengecoh: lain.map((p) => p[0]),
-    pembahasan: `"${a}" berlawanan makna dengan "${b}".`,
-  }
-}
-
-// ---------- POLA: TWK Pancasila ----------
-const POLA_TWK = [
-  {
-    nama: 'sila',
-    buat(acak) {
-      const kasus = pilih(acak, [
-        { perilaku: 'musyawarah memilih ketua RT', sila: 'keempat', lambang: 'kepala banteng' },
-        { perilaku: 'menghormati teman yang berbeda agama', sila: 'pertama', lambang: 'bintang' },
-        { perilaku: 'gotong royong membersihkan selokan', sila: 'ketiga', lambang: 'pohon beringin' },
-        { perilaku: 'menolong korban bencana tanpa membedakan suku', sila: 'kedua', lambang: 'rantai' },
-        { perilaku: 'menjaga keseimbangan hak dan kewajiban', sila: 'kelima', lambang: 'padi dan kapas' },
-      ])
-      const lain = kocok(
-        acak,
-        ['pertama', 'kedua', 'ketiga', 'keempat', 'kelima'].filter((s) => s !== kasus.sila)
-      ).slice(0, 4)
-      return {
-        soal: `Perilaku "${kasus.perilaku}" mencerminkan pengamalan Pancasila sila ke-...`,
-        benar: kasus.sila,
-        pengecoh: lain,
-        pembahasan: `Perilaku itu sesuai sila ${kasus.sila}, yang dilambangkan ${kasus.lambang}.`,
-      }
-    },
-  },
-]
-
-// ---------- POLA: TKP pelayanan publik ----------
-const POLA_TKP = [
-  {
-    nama: 'antrean',
-    buat(acak) {
-      const situasi = pilih(acak, [
-        'Antrean layanan di kantor sangat panjang dan beberapa wajib pajak mulai mengeluh.',
-        'Sistem komputer di loket tiba-tiba mati saat masih banyak pemohon menunggu.',
-        'Seorang pemohon marah karena berkasnya dinyatakan tidak lengkap untuk kedua kalinya.',
-      ])
-      return {
-        soal: situasi + ' Sikap Anda sebagai petugas adalah...',
-        opsi: [
-          { teks: 'Menjelaskan kondisi dengan tenang, memberi estimasi waktu, dan menawarkan alternatif layanan yang bisa dilakukan sekarang.', skor: 5 },
-          { teks: 'Meminta pemohon bersabar tanpa penjelasan tambahan dan melanjutkan pekerjaan sesuai prosedur.', skor: 3 },
-          { teks: 'Menelepon atasan untuk meminta keputusan sambil membiarkan antrean menunggu.', skor: 2 },
-          { teks: 'Menutup loket sementara sampai kondisi membaik.', skor: 1 },
-          { teks: 'Mengalihkan pemohon ke loket lain meski tidak ada kewenangan di sana.', skor: 2 },
-        ],
-        pembahasan:
-          'Dalam pelayanan publik, skor tertinggi diberikan pada respons yang tetap mengutamakan kepastian dan kenyamanan pemohon: memberi informasi jelas, estimasi, dan solusi yang masih dalam kewenangan.',
-      }
-    },
-  },
-]
-
-// ---------- POLA: SKB kebijakan publik ----------
-const POLA_SKB = [
-  {
-    nama: 'siklus kebijakan',
-    buat(acak) {
-      const tahap = pilih(acak, [
-        { tanya: 'penyusunan agenda', lanjut: 'formulasi kebijakan', sebelum: 'identifikasi masalah' },
-        { tanya: 'implementasi', lanjut: 'evaluasi', sebelum: 'adopsi kebijakan' },
-        { tanya: 'evaluasi', lanjut: 'revisi atau penghentian kebijakan', sebelum: 'implementasi' },
-      ])
-      return {
-        soal: `Dalam siklus kebijakan publik, tahap yang langsung mengikuti tahap ${tahap.tanya} adalah...`,
-        benar: tahap.lanjut,
-        pengecoh: [tahap.sebelum, 'identifikasi masalah', 'penganggaran', 'pengawasan'],
-        pembahasan: `Siklus kebijakan berjalan berurutan: identifikasi masalah → penyusunan agenda → formulasi → adopsi → implementasi → evaluasi. Setelah ${tahap.tanya} adalah ${tahap.lanjut}.`,
-      }
-    },
-  },
-]
-
-// ---------- POLA: psikotes deret huruf ----------
-function polaDeretHuruf(acak) {
-  const lompat = antara(acak, 2, 4)
-  const mulai = antara(acak, 0, 6)
-  const abjad = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
-  const deret = [0, 1, 2, 3, 4].map((i) => abjad[mulai + i * lompat])
-  const jawab = abjad[mulai + 5 * lompat]
-  const pengecoh = kocok(acak, abjad.split('').filter((h) => h !== jawab)).slice(0, 4)
-  return {
-    soal: `Lanjutkan deret huruf berikut: ${deret.join(', ')}, ...`,
-    benar: jawab,
-    pengecoh,
-    pembahasan: `Setiap huruf melompat ${lompat} posisi dalam abjad. Setelah ${deret[4]} adalah ${jawab}.`,
-  }
-}
-
-// ---------- katalog pola per subtes ----------
-const KATALOG = {
-  twk: POLA_TWK,
-  tiu: [
-    ...POLA_DERET.map((p) => ({ nama: `deret-${p.nama}`, buat: p.buat })),
-    ...POLA_PERSEN.map((p) => ({ nama: `persen-${p.nama}`, buat: p.buat })),
-    { nama: 'perbandingan', buat: polaPerbandingan },
-    ...POLA_SILOGISME.map((p) => ({ nama: `silogisme-${p.nama}`, buat: p.buat })),
-    { nama: 'antonim', buat: polaAntonim },
-  ],
-  tkp: POLA_TKP,
-  skb: POLA_SKB,
-  psikotes: [{ nama: 'deret-huruf', buat: polaDeretHuruf }],
-}
-
-// ---------- API utama ----------
-// Menghasilkan satu soal baru dari pola yang cocok dengan subtes.
-// `benih` membuat hasilnya deterministik: benih sama → soal sama.
-export function buatSoal(subtes, benih, nomor = 0) {
-  const daftar = KATALOG[subtes]
-  if (!daftar || daftar.length === 0) return null
-
-  const acak = acakDariBenih(`${benih}|${subtes}|${nomor}`)
-  const pola = pilih(acak, daftar)
-  const hasil = pola.buat(acak)
-
-  const id = `gen-${subtes}-${pola.nama}-${nomor}-${Math.floor(acak() * 1e6)}`
-
-  // TKP tidak punya satu jawaban benar: pilihan membawa skor masing-masing
-  if (subtes === 'tkp') {
-    const opsi = kocok(acak, hasil.opsi)
+  if (jenis === 0) {
+    const i = acakInt(rng, 0, 4)
+    const jawaban = PANCASILA[i]
+    const { opsi, kunci } = opsiBenar(
+      rng,
+      jawaban,
+      PANCASILA.filter((_, k) => k !== i)
+    )
     return {
-      id,
-      subtes,
-      soal: hasil.soal,
-      pilihan: opsi.map((o) => o.teks),
-      skor: opsi.map((o) => o.skor),
-      jawaban: null,
-      pembahasan: hasil.pembahasan,
-      sumber: 'generator',
+      id: `twk-gen-${n}-${i}`,
+      subtes: 'twk',
+      aspek: 'Pancasila',
+      soal: `Sila ke-${i + 1} dalam Pancasila berbunyi…`,
+      opsi,
+      kunci,
+      pembahasan: `Sila ke-${i + 1} berbunyi "${jawaban}".`,
     }
   }
 
-  const { pilihan, jawaban } = susunPilihan(acak, hasil.benar, hasil.pengecoh)
+  if (jenis === 1) {
+    const pasal = pilih(rng, [
+      { nomor: '27 ayat (2)', isi: 'hak atas pekerjaan dan penghidupan yang layak' },
+      { nomor: '28', isi: 'kemerdekaan berserikat dan berkumpul, mengeluarkan pikiran' },
+      { nomor: '29 ayat (2)', isi: 'kemerdekaan memeluk agama dan beribadat' },
+      { nomor: '31 ayat (1)', isi: 'hak mendapat pendidikan' },
+    ])
+    const { opsi, kunci } = opsiBenar(rng, pasal.isi, [
+      'hak atas pekerjaan dan penghidupan yang layak',
+      'kemerdekaan berserikat dan berkumpul, mengeluarkan pikiran',
+      'kemerdekaan memeluk agama dan beribadat',
+      'hak mendapat pendidikan',
+    ].filter((x) => x !== pasal.isi))
+    return {
+      id: `twk-gen-${n}-pasal-${pasal.nomor.replace(/\W/g, '')}`,
+      subtes: 'twk',
+      aspek: 'Nasionalisme',
+      soal: `Hak yang dijamin dalam Pasal ${pasal.nomor} UUD 1945 adalah…`,
+      opsi,
+      kunci,
+      pembahasan: `Pasal ${pasal.nomor} UUD 1945 menjamin ${pasal.isi}.`,
+    }
+  }
+
+  const lembaga = pilih(rng, [
+    { nama: 'BPK', tugas: 'memeriksa pengelolaan dan tanggung jawab keuangan negara' },
+    { nama: 'KY', tugas: 'menjaga kehormatan, keluhuran martabat, serta perilaku hakim' },
+    { nama: 'KPU', tugas: 'menyelenggarakan pemilihan umum' },
+    { nama: 'KPK', tugas: 'memberantas tindak pidana korupsi' },
+  ])
+  const { opsi, kunci } = opsiBenar(rng, lembaga.tugas, [
+    'memeriksa pengelolaan dan tanggung jawab keuangan negara',
+    'menjaga kehormatan, keluhuran martabat, serta perilaku hakim',
+    'menyelenggarakan pemilihan umum',
+    'memberantas tindak pidana korupsi',
+  ].filter((x) => x !== lembaga.tugas))
   return {
-    id,
-    subtes,
-    soal: hasil.soal || hasil.deret,
-    pilihan,
-    jawaban,
-    pembahasan: hasil.pembahasan,
-    sumber: 'generator',
+    id: `twk-gen-${n}-lembaga-${lembaga.nama}`,
+    subtes: 'twk',
+    aspek: 'Bela Negara',
+    soal: `Tugas ${lembaga.nama} adalah…`,
+    opsi,
+    kunci,
+    pembahasan: `${lembaga.nama} bertugas ${lembaga.tugas}.`,
   }
 }
 
-// Membuat beberapa soal sekaligus, dipakai seed.js untuk melengkapi
-// kuota harian ketika bank soal statis tidak cukup.
-export function buatBanyakSoal(subtes, jumlah, benih, mulaiNomor = 0) {
+// ---------- TIU ----------
+
+function soalTiu(rng, n) {
+  const jenis = n % 4
+
+  if (jenis === 0) {
+    // deret aritmetika
+    const a = acakInt(rng, 2, 9)
+    const b = acakInt(rng, 2, 7)
+    const deret = [a, a + b, a + 2 * b, a + 3 * b]
+    const jawaban = a + 4 * b
+    const { opsi, kunci } = opsiBenar(rng, jawaban, [
+      jawaban + b,
+      jawaban - 1,
+      jawaban + 2,
+    ])
+    return {
+      id: `tiu-gen-${n}-deret-${a}-${b}`,
+      subtes: 'tiu',
+      aspek: 'Numerik',
+      soal: `Lanjutkan deret berikut: ${deret.join(', ')}, …`,
+      opsi,
+      kunci,
+      pembahasan: `Deret bertambah ${b} setiap suku, jadi suku berikutnya \\(${deret[3]} + ${b} = ${jawaban}\\).`,
+    }
+  }
+
+  if (jenis === 1) {
+    // deret geometri
+    const a = acakInt(rng, 1, 4)
+    const r = acakInt(rng, 2, 3)
+    const deret = [a, a * r, a * r * r, a * r * r * r]
+    const jawaban = a * r ** 4
+    const { opsi, kunci } = opsiBenar(rng, jawaban, [
+      jawaban * r,
+      jawaban + r,
+      jawaban - a,
+    ])
+    return {
+      id: `tiu-gen-${n}-geo-${a}-${r}`,
+      subtes: 'tiu',
+      aspek: 'Numerik',
+      soal: `Lanjutkan deret berikut: ${deret.join(', ')}, …`,
+      opsi,
+      kunci,
+      pembahasan: `Rasio deret adalah ${r}, jadi suku berikutnya \\(${deret[3]} \\times ${r} = ${jawaban}\\).`,
+    }
+  }
+
+  if (jenis === 2) {
+    // persentase
+    const harga = acakInt(rng, 4, 20) * 10000
+    const diskon = pilih(rng, [10, 15, 20, 25])
+    const jawaban = harga - (harga * diskon) / 100
+    const { opsi, kunci } = opsiBenar(rng, jawaban, [
+      harga - (harga * (diskon + 5)) / 100,
+      harga,
+      jawaban + 5000,
+    ])
+    return {
+      id: `tiu-gen-${n}-diskon-${harga}-${diskon}`,
+      subtes: 'tiu',
+      aspek: 'Numerik',
+      soal: `Sebuah barang berharga Rp${harga.toLocaleString('id-ID')} diberi diskon ${diskon}%. Harga yang harus dibayar adalah…`,
+      opsi: opsi.map((v) => `Rp${Number(v).toLocaleString('id-ID')}`),
+      kunci,
+      pembahasan: `Diskon \\(${diskon}\\% \\times ${harga.toLocaleString('id-ID')} = ${((harga * diskon) / 100).toLocaleString('id-ID')}\\), sehingga harga bayar Rp${jawaban.toLocaleString('id-ID')}.`,
+    }
+  }
+
+  // perbandingan / kecepatan
+  const jarak = acakInt(rng, 2, 9) * 10
+  const waktu = acakInt(rng, 2, 5)
+  const jawaban = jarak / waktu
+  const { opsi, kunci } = opsiBenar(rng, jawaban, [
+    jawaban + waktu,
+    jarak * waktu,
+    jawaban - 2,
+  ])
+  return {
+    id: `tiu-gen-${n}-kecepatan-${jarak}-${waktu}`,
+    subtes: 'tiu',
+    aspek: 'Numerik',
+    soal: `Sebuah kendaraan menempuh ${jarak} km dalam ${waktu} jam. Kecepatan rata-ratanya adalah…`,
+    opsi: opsi.map((v) => `${v} km/jam`),
+    kunci,
+    pembahasan: `Kecepatan \\(= \\frac{${jarak}}{${waktu}} = ${jawaban}\\) km/jam.`,
+  }
+}
+
+// ---------- TKP ----------
+
+const TKP_POLA = [
+  {
+    aspek: 'Pelayanan Publik',
+    soal: 'Seorang pemohon datang menjelang jam layanan tutup dengan berkas belum lengkap. Sikap Anda…',
+    opsi: [
+      { teks: 'Menjelaskan kekurangan berkas dan memberi daftar perbaikan agar besok bisa langsung selesai', nilai: 5 },
+      { teks: 'Menerima berkas dan memproses sebagian supaya pemohon tidak kecewa', nilai: 4 },
+      { teks: 'Meminta pemohon datang kembali besok tanpa penjelasan rinci', nilai: 2 },
+      { teks: 'Menyarankan pemohon mengurus sendiri lewat kanal lain', nilai: 1 },
+    ],
+  },
+  {
+    aspek: 'Jejaring Kerja',
+    soal: 'Anda butuh data dari unit lain untuk laporan yang tenggatnya besok. Yang Anda lakukan…',
+    opsi: [
+      { teks: 'Menghubungi penanggung jawab data, menjelaskan tenggat, dan menawarkan format data yang dibutuhkan', nilai: 5 },
+      { teks: 'Mengirim permintaan resmi lalu menunggu', nilai: 3 },
+      { teks: 'Mengisi bagian yang kosong dengan asumsi pribadi', nilai: 1 },
+      { teks: 'Meminta atasan menegur unit tersebut', nilai: 2 },
+    ],
+  },
+  {
+    aspek: 'Integritas',
+    soal: 'Rekan menawarkan "jalan pintas" agar berkas Anda cepat selesai tanpa prosedur. Sikap Anda…',
+    opsi: [
+      { teks: 'Menolak dan tetap mengikuti prosedur, sambil mencari cara mempercepat yang sah', nilai: 5 },
+      { teks: 'Menolak dengan tegas tanpa menjelaskan alasan', nilai: 4 },
+      { teks: 'Menerima karena tidak merugikan siapa pun', nilai: 1 },
+      { teks: 'Diam saja dan tidak melaporkan', nilai: 2 },
+    ],
+  },
+]
+
+function soalTkp(rng, n) {
+  const pola = TKP_POLA[n % TKP_POLA.length]
+  const opsi = kocok(rng, pola.opsi)
+  return {
+    id: `tkp-gen-${n}-${pola.aspek.replace(/\s/g, '')}`,
+    subtes: 'tkp',
+    aspek: pola.aspek,
+    soal: pola.soal,
+    opsi: opsi.map((o) => o.teks),
+    nilai: opsi.map((o) => o.nilai),
+    pembahasan: `Jawaban terbaik menekankan ${pola.aspek.toLowerCase()} tanpa melanggar prosedur. Skor tertinggi diberikan pada pilihan yang paling solutif dan berintegritas.`,
+  }
+}
+
+// ---------- SKB (kebijakan publik + DJBC) ----------
+
+const SKB_POLA = [
+  {
+    aspek: 'Kebijakan Publik',
+    soal: 'Tahap dalam siklus kebijakan publik yang dilakukan setelah agenda setting adalah…',
+    jawaban: 'formulasi kebijakan',
+    pengganggu: ['implementasi kebijakan', 'evaluasi kebijakan', 'legitimasi kebijakan'],
+    pembahasan: 'Urutan siklus kebijakan: agenda setting → formulasi → adopsi/legitimasi → implementasi → evaluasi.',
+  },
+  {
+    aspek: 'Kepabeanan',
+    soal: 'Dokumen yang digunakan untuk memberitahukan barang impor kepada Direktorat Jenderal Bea dan Cukai adalah…',
+    jawaban: 'Pemberitahuan Impor Barang (PIB)',
+    pengganggu: ['Surat Persetujuan Ekspor (SPE)', 'Manifest', 'Bill of Lading'],
+    pembahasan: 'PIB diserahkan importir untuk pengeluaran barang impor dari kawasan pabean.',
+  },
+  {
+    aspek: 'Cukai',
+    soal: 'Barang kena cukai di Indonesia meliputi…',
+    jawaban: 'hasil tembakau, minuman mengandung etil alkohol, dan etil alkohol',
+    pengganggu: [
+      'hasil tembakau dan minuman ringan',
+      'kendaraan bermotor dan bahan bakar',
+      'produk tekstil dan alas kaki',
+    ],
+    pembahasan: 'Sesuai UU Cukai, BKC terdiri atas hasil tembakau, MMEA, dan etil alkohol.',
+  },
+]
+
+function soalSkb(rng, n) {
+  const pola = SKB_POLA[n % SKB_POLA.length]
+  const { opsi, kunci } = opsiBenar(rng, pola.jawaban, pola.pengganggu)
+  return {
+    id: `skb-gen-${n}-${pola.aspek.replace(/\s/g, '')}`,
+    subtes: 'skb',
+    aspek: pola.aspek,
+    soal: pola.soal,
+    opsi,
+    kunci,
+    pembahasan: pola.pembahasan,
+  }
+}
+
+// ---------- Psikotes ----------
+
+const PSIKOTES_POLA = [
+  {
+    aspek: 'Ketelitian',
+    soal: 'Manakah pasangan angka yang identik?',
+    buat: (rng) => {
+      const dasar = `${acakInt(rng, 100, 999)}-${acakInt(rng, 100, 999)}`
+      return {
+        jawaban: dasar,
+        pengganggu: [
+          dasar.replace(/-/, ' '),
+          dasar.split('-').reverse().join('-'),
+          dasar.replace(/\d$/, (d) => String((Number(d) + 1) % 10)),
+        ],
+      }
+    },
+    pembahasan: 'Perhatikan setiap digit dan tanda baca; hanya satu pasangan yang benar-benar identik.',
+  },
+  {
+    aspek: 'Logika',
+    soal: 'Semua pegawai DJBC memakai seragam. Sebagian pegawai DJBC bertugas di pelabuhan. Kesimpulan yang pasti benar…',
+    jawaban: 'Sebagian yang memakai seragam bertugas di pelabuhan',
+    pengganggu: [
+      'Semua yang bertugas di pelabuhan memakai seragam',
+      'Semua pegawai di pelabuhan adalah pegawai DJBC',
+      'Tidak ada pegawai DJBC yang tidak memakai seragam di pelabuhan',
+    ],
+    pembahasan: 'Dari "semua A adalah B" dan "sebagian A adalah C" hanya bisa disimpulkan sebagian B adalah C.',
+  },
+]
+
+function soalPsikotes(rng, n) {
+  const pola = PSIKOTES_POLA[n % PSIKOTES_POLA.length]
+  if (pola.buat) {
+    const { jawaban, pengganggu } = pola.buat(rng)
+    const { opsi, kunci } = opsiBenar(rng, jawaban, pengganggu)
+    return {
+      id: `psi-gen-${n}-${pola.aspek}`,
+      subtes: 'psikotes',
+      aspek: pola.aspek,
+      soal: pola.soal,
+      opsi,
+      kunci,
+      pembahasan: pola.pembahasan,
+    }
+  }
+  const { opsi, kunci } = opsiBenar(rng, pola.jawaban, pola.pengganggu)
+  return {
+    id: `psi-gen-${n}-${pola.aspek}`,
+    subtes: 'psikotes',
+    aspek: pola.aspek,
+    soal: pola.soal,
+    opsi,
+    kunci,
+    pembahasan: pola.pembahasan,
+  }
+}
+
+// ---------- API utama ----------
+
+export const SUBTES = ['twk', 'tiu', 'tkp', 'skb', 'psikotes']
+
+const PEMBUAT = {
+  twk: soalTwk,
+  tiu: soalTiu,
+  tkp: soalTkp,
+  skb: soalSkb,
+  psikotes: soalPsikotes,
+}
+
+export function polaTersedia(subtes) {
+  return Boolean(PEMBUAT[subtes])
+}
+
+// Satu soal baru. `nomor` dipakai agar variasi tidak berulang persis.
+export function buatSoal(subtes, benih = 1, nomor = 0) {
+  const buat = PEMBUAT[subtes]
+  if (!buat) return null
+  const rng = buatRng((benih + nomor * 7919) >>> 0)
+  return buat(rng, nomor)
+}
+
+// Banyak soal sekaligus, id dijamin unik.
+export function buatBanyakSoal(subtes, jumlah, benih = 1) {
   const hasil = []
-  for (let i = 0; i < jumlah; i++) {
-    const q = buatSoal(subtes, benih, mulaiNomor + i)
-    if (q) hasil.push(q)
+  const terpakai = new Set()
+  let nomor = 0
+  let percobaan = 0
+  while (hasil.length < jumlah && percobaan < jumlah * 20) {
+    const soal = buatSoal(subtes, benih, nomor)
+    nomor++
+    percobaan++
+    if (!soal) break
+    if (terpakai.has(soal.id)) continue
+    terpakai.add(soal.id)
+    hasil.push(soal)
   }
   return hasil
 }
 
-export function polaTersedia(subtes) {
-  return (KATALOG[subtes] || []).map((p) => p.nama)
+// Menggabungkan soal bank statis + soal generator, lalu mengocoknya
+// secara deterministik supaya urutan tetap sama untuk benih yang sama.
+export function campurSoal(bank, subtes, jumlah, benih = 1) {
+  const dariBank = (bank?.[subtes] || []).slice(0, jumlah)
+  const kurang = Math.max(0, jumlah - dariBank.length)
+  const dariGenerator = kurang > 0 ? buatBanyakSoal(subtes, kurang, benih) : []
+  const rng = buatRng((benih ^ 0x9e3779b9) >>> 0)
+  return kocok(rng, [...dariBank, ...dariGenerator])
+}
+
+// Alias yang dipakai HariIni.jsx: variasi soal untuk beberapa subtes sekaligus.
+// `rencana` berbentuk { twk: 3, tiu: 3, tkp: 3, skb: 3, psikotes: 3 }.
+export function variasiBatch(bank, rencana, benih = 1) {
+  const hasil = {}
+  for (const [subtes, jumlah] of Object.entries(rencana || {})) {
+    hasil[subtes] = campurSoal(bank, subtes, jumlah, benih)
+  }
+  return hasil
 }
