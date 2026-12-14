@@ -6,7 +6,12 @@
 export const SUBTES_WAJIB = ['twk', 'tiu', 'tkp', 'skb', 'psikotes']
 
 const KUNCI_STREAK = 'cpns2026:streak'
-const FREEZE_PER_MINGGU = 1
+export const FREEZE_PER_MINGGU = 1
+
+// Minggu 1–3 fase bebas: streak tidak putus, tidak perlu freeze.
+export const MINGGU_BEBAS = 3
+// Tanggal mulai program (Senin minggu ke-1). Sesuaikan dengan kebugaran.js.
+export const MULAI_PROGRAM = '2026-12-14'
 
 // ---------- util tanggal ----------
 
@@ -36,12 +41,29 @@ function selisihHari(a, b) {
   return Math.round((db - da) / 86400000)
 }
 
+function geserTanggal(tanggal, delta) {
+  const [y, m, t] = tanggal.split('-').map(Number)
+  const d = new Date(y, m - 1, t)
+  d.setDate(d.getDate() + delta)
+  return tanggalLokal(d)
+}
+
+// Nomor minggu program (1-based). Sebelum MULAI_PROGRAM -> 1.
+export function mingguKe(tanggal = tanggalLokal()) {
+  const selisih = selisihHari(kunciMinggu(MULAI_PROGRAM), kunciMinggu(tanggal))
+  return Math.max(1, Math.floor(selisih / 7) + 1)
+}
+
+export function hariBebas(tanggal = tanggalLokal()) {
+  return mingguKe(tanggal) <= MINGGU_BEBAS
+}
+
 // ---------- state ----------
 
 export function stateAwal(tanggal = tanggalLokal()) {
   return {
     versi: 1,
-    terakhir: null, // tanggal terakhir yang lengkap (streak dihitung sampai sini)
+    terakhir: null, // tanggal terakhir yang lengkap
     sekarang: 0, // streak berjalan
     terpanjang: 0,
     hari: {}, // { 'YYYY-MM-DD': { twk:true, ..., kebugaran:true } }
@@ -90,50 +112,58 @@ export function hariLengkap(state, tanggal = tanggalLokal()) {
   return SUBTES_WAJIB.every((s) => h[s] === true) && h.kebugaran === true
 }
 
+// Toggle: kalau subtes sudah dicentang, panggilan kedua membatalkannya.
 export function centang(state, subtes, tanggal = tanggalLokal()) {
   const s = normalisasi(state)
   const h = { ...(s.hari[tanggal] || {}) }
-  h[subtes] = true
+  h[subtes] = !h[subtes]
   s.hari[tanggal] = h
 
-  // kalau hari ini jadi lengkap, perbarui streak
-  if (hariLengkap(s, tanggal) && !s.riwayat.includes(tanggal)) {
+  const lengkapSekarang = hariLengkap(s, tanggal)
+  const adaDiRiwayat = s.riwayat.includes(tanggal)
+
+  if (lengkapSekarang && !adaDiRiwayat) {
     s.riwayat = [...s.riwayat, tanggal].sort()
     s.terakhir = tanggal
-    s.sekarang = hitungStreak(s)
-    s.terpanjang = Math.max(s.terpanjang, s.sekarang)
+  } else if (!lengkapSekarang && adaDiRiwayat) {
+    // dibatalkan: hari itu keluar dari riwayat
+    s.riwayat = s.riwayat.filter((t) => t !== tanggal)
+    s.terakhir = s.riwayat[s.riwayat.length - 1] || null
   }
+
+  s.sekarang = hitungStreak(s, tanggal)
+  s.terpanjang = Math.max(s.terpanjang, s.sekarang)
   return s
 }
 
-// hitung streak berjalan: mundur dari hari ini / kemarin, izinkan 1 hari bolong
-// yang ditutup freeze
-function hitungStreak(s) {
+// Streak berjalan: hitung mundur dari tanggal acuan (hari ini atau kemarin).
+// Hari di minggu bebas dilewati tanpa memutus. Hari bolong boleh ditutup
+// freeze, maksimal FREEZE_PER_MINGGU per minggu.
+function hitungStreak(s, acuan = tanggalLokal()) {
   const lengkap = new Set(s.riwayat)
-  const hariIni = tanggalLokal()
-  let mulai = lengkap.has(hariIni) ? hariIni : null
+  const hariIni = acuan
 
-  if (!mulai) {
-    const kemarin = tanggalLokal(new Date(Date.now() - 86400000))
-    if (!lengkap.has(kemarin)) return 0
-    mulai = kemarin
-  }
+  let mulai = null
+  if (lengkap.has(hariIni)) mulai = hariIni
+  else if (lengkap.has(geserTanggal(hariIni, -1))) mulai = geserTanggal(hariIni, -1)
+  else return 0
 
   let n = 0
   let kursor = mulai
-  let freezeDipakai = 0
-  while (true) {
+  const freezeDipakai = {}
+
+  for (let i = 0; i < 3650; i++) {
     if (lengkap.has(kursor)) {
       n++
+    } else if (hariBebas(kursor)) {
+      // fase bebas: lewati, tidak memutus dan tidak dihitung
     } else {
-      // hari bolong: boleh ditutup freeze, maksimal 1 per minggu
       const minggu = kunciMinggu(kursor)
-      const terpakai = (s.freeze[minggu] || 0) + freezeDipakai
+      const terpakai = (s.freeze[minggu] || 0) + (freezeDipakai[minggu] || 0)
       if (terpakai >= FREEZE_PER_MINGGU) break
-      freezeDipakai++
+      freezeDipakai[minggu] = (freezeDipakai[minggu] || 0) + 1
     }
-    kursor = tanggalLokal(new Date(new Date(kursor + 'T00:00:00').getTime() - 86400000))
-    if (n > 3650) break
+    kursor = geserTanggal(kursor, -1)
   }
   return n
 }
@@ -142,6 +172,8 @@ function hitungStreak(s) {
 
 export function bisaFreeze(state, tanggal = tanggalLokal()) {
   const s = normalisasi(state)
+  if (hariBebas(tanggal)) return false
+  if (hariLengkap(s, tanggal)) return false
   const minggu = kunciMinggu(tanggal)
   return (s.freeze[minggu] || 0) < FREEZE_PER_MINGGU
 }
@@ -151,6 +183,7 @@ export function pakaiFreeze(state, tanggal = tanggalLokal()) {
   if (!bisaFreeze(s, tanggal)) return s
   const minggu = kunciMinggu(tanggal)
   s.freeze[minggu] = (s.freeze[minggu] || 0) + 1
+  s.sekarang = hitungStreak(s, tanggal)
   return s
 }
 
@@ -161,16 +194,34 @@ export function ringkasan(state, tanggal = tanggalLokal()) {
   const h = s.hari[tanggal] || {}
   const subtes = SUBTES_WAJIB.map((k) => ({ kode: k, selesai: h[k] === true }))
   const selesai = subtes.filter((x) => x.selesai).length
+  const total = SUBTES_WAJIB.length
+  const minggu = mingguKe(tanggal)
+  const bebas = minggu <= MINGGU_BEBAS
+  const lengkap = hariLengkap(s, tanggal)
+
   return {
+    // --- nama asli ---
     tanggal,
     subtes,
     selesai,
-    total: SUBTES_WAJIB.length,
+    total,
     kebugaran: h.kebugaran === true,
-    lengkap: hariLengkap(s, tanggal),
+    lengkap,
     streak: s.sekarang,
     terpanjang: s.terpanjang,
     bisaFreeze: bisaFreeze(s, tanggal),
-    persen: Math.round((selesai / SUBTES_WAJIB.length) * 100),
+    persen: Math.round((selesai / total) * 100),
+    // --- alias yang dipakai HariIni.jsx ---
+    streakSaatIni: s.sekarang,
+    streakTerpanjang: s.terpanjang,
+    hariIniLengkap: lengkap,
+    hariBebas: bebas,
+    subtesSelesai: selesai,
+    subtesTotal: total,
+    freezeTersisaMingguIni: Math.max(
+      0,
+      FREEZE_PER_MINGGU - (s.freeze[kunciMinggu(tanggal)] || 0)
+    ),
+    mingguKe: minggu,
   }
 }
