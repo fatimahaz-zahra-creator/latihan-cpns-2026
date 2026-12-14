@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import Harini from './pages/Harini.jsx'
+import HariIni from './pages/HariIni.jsx'
 import Latihan from './pages/Latihan.jsx'
 import Simulasi from './pages/Simulasi.jsx'
 import Jelajah from './pages/Jelajah.jsx'
@@ -8,7 +8,7 @@ import { tanggalHariIni } from './lib/seed.js'
 import { baca, tulis } from './lib/storage.js'
 
 const TAB = [
-  { kunci: 'harini', label: 'Harini', Ikon: IkonHarini },
+  { kunci: 'HariIni', label: 'HariIni', Ikon: IkonHariIni },
   { kunci: 'latihan', label: 'Latihan', Ikon: IkonLatihan },
   { kunci: 'simulasi', label: 'Simulasi', Ikon: IkonSimulasi },
   { kunci: 'jelajah', label: 'Jelajah', Ikon: IkonJelajah },
@@ -16,7 +16,7 @@ const TAB = [
 ]
 
 // ---------- ikon garis sederhana, tanpa dependensi ----------
-function IkonHarini(p) {
+function IkonHariIni(p) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" {...p}>
       <rect x="3" y="5" width="18" height="16" rx="2" />
@@ -57,7 +57,7 @@ function IkonProgres(p) {
 }
 
 export default function App() {
-  const [tab, setTab] = useState('harini')
+  const [tab, setTab] = useState('HariIni')
   const [versi, setVersi] = useState(0)
 
   // tanggal berubah saat aplikasi dibiarkan terbuka melewati tengah malam
@@ -84,7 +84,7 @@ export default function App() {
       case 'progres':
         return Progres
       default:
-        return Harini
+        return HariIni
     }
   }, [tab])
 
