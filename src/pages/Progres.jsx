@@ -238,7 +238,7 @@ export default function Progres() {
           {/* posisi terhadap ambang, hanya untuk TWK/TIU/TKP */}
           <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
             <p className="text-sm font-semibold text-slate-800">
-              Jarak ke ambang jalur umum
+              Jarak ke ambang jalur cumlaude
             </p>
             <table className="mt-2 w-full text-sm">
               <thead>
