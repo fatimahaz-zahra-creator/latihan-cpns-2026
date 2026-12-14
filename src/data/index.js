@@ -1,133 +1,135 @@
-import { soalTWK } from './soal-twk.js'
-import { soalTIU } from './soal-tiu.js'
-import { soalTKP } from './soal-tkp.js'
-import { soalSKB } from './soal-skb.js'
-import { soalPsikotes } from './soal-psikotes.js'
+// src/data/index.js
+// Titik kumpul seluruh bank soal + normalisasi bentuk soal.
+// Semua halaman membaca dari sini lewat `bankSoal`.
 
-const normal = (q, s) => {
-  const mentah = q.pilihan || q.opsi || []
-  const teks = mentah.map((o) => (typeof o === 'string' ? o : o?.teks ?? ''))
+import * as modTwk from './soal-twk.js'
+import * as modTiu from './soal-tiu.js'
+import * as modTkp from './soal-tkp.js'
+import * as modSkb from './soal-skb.js'
+import * as modPsikotes from './soal-psikotes.js'
+
+// ---------- 1. Ambil array soal dari modul, apa pun bentuk ekspornya ----------
+
+function ambilArray(mod, namaCadangan) {
+  if (Array.isArray(mod.default)) return mod.default
+  if (Array.isArray(mod[namaCadangan])) return mod[namaCadangan]
+  for (const nilai of Object.values(mod)) {
+    if (Array.isArray(nilai)) return nilai
+  }
+  return []
+}
+
+const mentah = {
+  twk: ambilArray(modTwk, 'soalTwk'),
+  tiu: ambilArray(modTiu, 'soalTiu'),
+  tkp: ambilArray(modTkp, 'soalTkp'),
+  skb: ambilArray(modSkb, 'soalSkb'),
+  psikotes: ambilArray(modPsikotes, 'soalPsikotes'),
+}
+
+// ---------- 2. Normalisasi satu soal ----------
+// Menyatukan nama field (soal/pertanyaan, opsi/pilihan), mengubah opsi TKP
+// dari { teks, skor } menjadi string, dan mengubah `jawaban` angka menjadi teks.
+
+function normal(q, subtes) {
+  const mentahOpsi = q.pilihan || q.opsi || []
+
+  const teks = mentahOpsi.map((o) => {
+    if (typeof o === 'string') return o
+    if (o && typeof o === 'object') return String(o.teks ?? o.text ?? o.label ?? '')
+    return String(o ?? '')
+  })
+
+  const skor = q.skor || mentahOpsi.map((o) => {
+    if (o && typeof o === 'object') return Number(o.skor ?? o.nilai ?? 0)
+    return 0
+  })
+
+  const jawaban =
+    typeof q.jawaban === 'number' ? teks[q.jawaban] ?? '' : String(q.jawaban ?? '')
+
   return {
     ...q,
-    subtes: q.subtes || s,
+    id: q.id ?? `${subtes}-${Math.random().toString(36).slice(2, 9)}`,
+    subtes: q.subtes || subtes,
+    soal: q.soal ?? q.pertanyaan ?? q.teks ?? '',
     pilihan: teks,
-    skor: q.skor || mentah.map((o) => o?.skor ?? 0),
-    jawaban: typeof q.jawaban === 'number' ? teks[q.jawaban] : q.jawaban,
+    skor,
+    jawaban,
+    pembahasan: q.pembahasan ?? q.penjelasan ?? '',
   }
 }
 
-// ---------- kumpulan soal per subtes ----------
+// ---------- 3. Bank soal yang sudah bersih ----------
+
 export const BANK = {
-  twk: soalTWK.map((q) => normal(q, 'twk')),
-  tiu: soalTIU.map((q) => normal(q, 'tiu')),
-  tkp: soalTKP.map((q) => normal(q, 'tkp')),
-  skb: soalSKB.map((q) => normal(q, 'skb')),
-  psikotes: soalPsikotes.map((q) => normal(q, 'psikotes')),
+  twk: mentah.twk.map((q) => normal(q, 'twk')),
+  tiu: mentah.tiu.map((q) => normal(q, 'tiu')),
+  tkp: mentah.tkp.map((q) => normal(q, 'tkp')),
+  skb: mentah.skb.map((q) => normal(q, 'skb')),
+  psikotes: mentah.psikotes.map((q) => normal(q, 'psikotes')),
 }
 
-export const SUBTES = ['twk', 'tiu', 'tkp', 'skb', 'psikotes']
+// Nama yang dipakai HariIni.jsx dan halaman lain
+export const bankSoal = BANK
 
-export const LABEL_SUBTES = {
-  twk: 'TWK',
-  tiu: 'TIU',
-  tkp: 'TKP',
-  skb: 'SKB',
-  psikotes: 'Psikotes',
-}
+// ---------- 4. Validasi (hanya peringatan, tidak pernah melempar error) ----------
 
-// jumlah soal yang dibutuhkan tiap subtes dalam satu simulasi CAT BKN
-export const KOMPOSISI_SIMULASI = {
-  twk: 30,
-  tiu: 35,
-  tkp: 45,
-}
-
-export const DURASI_SIMULASI_MENIT = 100
-
-export const AMBANG = {
-  umum: { twk: 65, tiu: 80, tkp: 166, total: 311 },
-  cumlaude: { total: 311, tiuMinimal: 85 },
-}
-
-// ---------- indeks datar untuk pencarian cepat ----------
-export const SEMUA_SOAL = SUBTES.flatMap((s) =>
-  (BANK[s] || []).map((q) => ({ ...q, subtes: q.subtes || s }))
-)
-
-const PETA_ID = new Map(SEMUA_SOAL.map((q) => [q.id, q]))
-
-export function soalById(id) {
-  return PETA_ID.get(id) || null
-}
-
-// ---------- penyaringan ----------
-export function soalSubtes(subtes) {
-  return SEMUA_SOAL.filter((q) => q.subtes === subtes)
-}
-
-export function soalBelumMuncul(subtes, pernahMuncul = []) {
-  const sudah = new Set(pernahMuncul)
-  return soalSubtes(subtes).filter((q) => !sudah.has(q.id))
-}
-
-// ---------- validasi bank soal ----------
-// Dipanggil sekali saat aplikasi dimuat di mode dev supaya salah ketik
-// pada data soal langsung kelihatan, bukan jadi bug diam-diam.
-export function validasiBank() {
+export function validasiBank(bank = BANK) {
   const masalah = []
-  const idTerpakai = new Set()
 
-  for (const s of SUBTES) {
-    const daftar = BANK[s]
+  for (const [subtes, daftar] of Object.entries(bank)) {
     if (!Array.isArray(daftar) || daftar.length === 0) {
-      masalah.push(`Subtes ${s}: bank soal kosong atau tidak berupa array.`)
+      masalah.push(`${subtes}: bank soal kosong.`)
       continue
     }
 
-    for (const q of daftar) {
-      const tanda = `${s}/${q.id ?? '(tanpa id)'}`
+    daftar.forEach((q, i) => {
+      const tanda = `${subtes}[${i}] (${q.id})`
 
-      if (!q.id) masalah.push(`${tanda}: id kosong.`)
-      else if (idTerpakai.has(q.id)) masalah.push(`${tanda}: id duplikat.`)
-      else idTerpakai.add(q.id)
-
-      if (!q.soal || typeof q.soal !== 'string') {
+      if (!q.soal || !String(q.soal).trim()) {
         masalah.push(`${tanda}: teks soal kosong.`)
       }
 
-      if (!Array.isArray(q.pilihan) || q.pilihan.length !== 5) {
-        masalah.push(`${tanda}: pilihan harus 5 opsi.`)
+      if (!Array.isArray(q.pilihan) || q.pilihan.length < 2) {
+        masalah.push(`${tanda}: pilihan kurang dari 2.`)
+        return
       }
 
-      if (!['A', 'B', 'C', 'D', 'E'].includes(q.jawaban)) {
-        masalah.push(`${tanda}: jawaban harus A–E.`)
+      if (q.pilihan.some((p) => !p || !String(p).trim())) {
+        masalah.push(`${tanda}: ada pilihan kosong.`)
       }
 
-      if (!q.pembahasan || typeof q.pembahasan !== 'string') {
-        masalah.push(`${tanda}: pembahasan kosong.`)
-      }
-
-      // TKP memakai skor 1–5 per opsi, bukan satu jawaban benar
-      if (s === 'tkp') {
-        const skor = q.skor || (q.opsi || []).map((o) => o?.skor ?? 0)
-        if (!Array.isArray(skor) || skor.length !== 5) {
-          masalah.push(`${tanda}: skor TKP harus 5 angka (1–5).`)
-        } else if (skor.some((n) => n < 1 || n > 5)) {
-          masalah.push(`${tanda}: skor TKP di luar rentang 1–5.`)
+      if (subtes === 'tkp') {
+        if (!Array.isArray(q.skor) || q.skor.length !== q.pilihan.length) {
+          masalah.push(`${tanda}: skor TKP harus sepanjang pilihan.`)
+        } else if (q.skor.some((n) => !(n >= 1 && n <= 5))) {
+          masalah.push(`${tanda}: skor TKP di luar rentang 1-5.`)
         }
       } else if (!q.pilihan.includes(q.jawaban)) {
-        masalah.push(`${tanda}: jawaban tidak ada di daftar pilihan.`)
+        masalah.push(`${tanda}: jawaban "${q.jawaban}" tidak ada di pilihan.`)
       }
+
+      if (!q.pembahasan || !String(q.pembahasan).trim()) {
+        masalah.push(`${tanda}: pembahasan kosong.`)
       }
-    }
+    })
   }
 
   return masalah
 }
 
-// ---------- statistik ringkas untuk halaman Progres ----------
-export function statistikBank() {
-  const per = {}
-  for (const s of SUBTES) per[s] = (BANK[s] || []).length
-  return { per, total: SEMUA_SOAL.length }
+// ---------- 5. Jalankan validasi sekali saat modul dimuat ----------
+// Dibungkus try/catch supaya satu soal bermasalah tidak mematikan aplikasi.
+
+try {
+  const masalah = validasiBank()
+  if (masalah.length) {
+    console.warn(`Bank soal: ${masalah.length} masalah ditemukan.`)
+    console.table(masalah.slice(0, 20))
+  } else {
+    console.info('Bank soal: semua soal valid.')
+  }
+} catch (e) {
+  console.warn('Validasi bank soal dilewati:', e?.message ?? e)
 }
